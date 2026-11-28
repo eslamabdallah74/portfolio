@@ -247,8 +247,79 @@ body { background: #080604; color: var(--parchment); font-family: 'Inter', syste
 }
 
 /* Reveal */
-.rv { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.rv { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s ease; transition-delay: var(--d, 0s); }
 .rv.on { opacity: 1; transform: none; }
+
+/* Ghost chapter numerals */
+.ch-ghost {
+  position: absolute; top: 4vh; right: 0;
+  font-family: 'Cinzel', serif; font-size: clamp(9rem, 20vw, 17rem); line-height: 1;
+  color: transparent; -webkit-text-stroke: 1px rgba(232, 185, 106, 0.13);
+  user-select: none; pointer-events: none; z-index: -1;
+  will-change: transform;
+}
+
+/* Rune dividers */
+.rune-div {
+  position: relative; z-index: 5; display: flex; align-items: center; justify-content: center;
+  gap: 18px; max-width: 1100px; margin: 0 auto; padding: 0 5vw;
+}
+.rune-div::before, .rune-div::after {
+  content: ''; height: 1px; flex: 1;
+  background: linear-gradient(90deg, transparent, rgba(232, 185, 106, 0.28));
+}
+.rune-div::after { background: linear-gradient(90deg, rgba(232, 185, 106, 0.28), transparent); }
+.rune-div span {
+  color: var(--ember); font-size: 0.9rem;
+  animation: runePulse 3.2s ease-in-out infinite;
+}
+@keyframes runePulse {
+  0%, 100% { opacity: 0.45; text-shadow: 0 0 4px rgba(255, 138, 61, 0.2); }
+  50% { opacity: 1; text-shadow: 0 0 14px rgba(255, 138, 61, 0.7); }
+}
+
+/* Quest card corner brackets + glow */
+.quest .q-corner { position: absolute; width: 15px; height: 15px; border: 1px solid rgba(232, 185, 106, 0.55); transition: all 0.3s; pointer-events: none; }
+.quest .q-corner.tr { top: -1px; right: -1px; border-left: none; border-bottom: none; }
+.quest .q-corner.br { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+.quest:hover .q-corner { width: 24px; height: 24px; border-color: var(--ember); }
+.quest:hover { box-shadow: 0 6px 30px rgba(255, 110, 30, 0.12), 0 0 0 1px rgba(255, 138, 61, 0.25); }
+
+/* Ability bars */
+.abil li { padding: 7px 0; }
+.abil li .sk { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.bar-track { height: 3px; margin-top: 5px; background: rgba(232, 185, 106, 0.12); border-radius: 2px; overflow: hidden; }
+.bar-track i {
+  display: block; height: 100%; width: 0; border-radius: 2px;
+  background: linear-gradient(90deg, var(--ember), var(--gold));
+  box-shadow: 0 0 6px rgba(255, 138, 61, 0.5);
+  transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+}
+.abil.on .bar-track i { width: var(--w); }
+
+/* Journey draw + pulsing markers */
+.journey::before { transform: scaleY(0); transform-origin: top; transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.15s; }
+.journey.on::before { transform: scaleY(1); }
+.j-item::before { transition: box-shadow 0.4s; }
+.journey.on .j-item::before { animation: dotPulse 2.6s ease-in-out infinite; }
+@keyframes dotPulse {
+  0%, 100% { box-shadow: 0 0 6px rgba(255, 138, 61, 0.4); }
+  50% { box-shadow: 0 0 14px rgba(255, 138, 61, 0.85); }
+}
+
+/* Contact icons */
+.contact-card .c-icon { color: var(--ember); font-size: 1.1rem; margin-bottom: 4px; }
+
+/* Nav active */
+.nav a.active { color: var(--gold); }
+
+/* Cursor ember glow */
+#glow {
+  position: fixed; left: 0; top: 0; width: 380px; height: 380px; border-radius: 50%;
+  pointer-events: none; z-index: 4;
+  background: radial-gradient(circle, rgba(255, 122, 41, 0.08), rgba(255, 122, 41, 0.03) 40%, transparent 65%);
+  transform: translate(-50%, -50%); will-change: transform;
+}
 
 @media (max-width: 760px) {
   .hud-bl, .hud-tr { display: none; }
@@ -265,6 +336,7 @@ body { background: #080604; color: var(--parchment); font-family: 'Inter', syste
 <canvas id="gl"></canvas>
 <div class="vignette"></div>
 <div class="grain"></div>
+<div id="glow"></div>
 
 <div class="hud hud-tl" data-appear="2.0"><b>Eslam Abass</b><br>The Grimoire</div>
 <div class="hud hud-tr" data-appear="2.1"><b>Origin</b><br>Suez, Egypt</div>
@@ -291,6 +363,7 @@ body { background: #080604; color: var(--parchment); font-family: 'Inter', syste
 <div id="spacer"></div>
 
 <section class="chapter" id="about">
+  <div class="ch-ghost" aria-hidden="true">I</div>
   <span class="ch-tag rv">Chapter I</span>
   <h2 class="rv">The Adventurer</h2>
   <div class="ch-rule rv"></div>
@@ -315,12 +388,16 @@ body { background: #080604; color: var(--parchment); font-family: 'Inter', syste
   </div>
 </section>
 
+<div class="rune-div" aria-hidden="true"><span>✦</span></div>
+
 <section class="chapter" id="quests">
+  <div class="ch-ghost" aria-hidden="true">II</div>
   <span class="ch-tag rv">Chapter II</span>
   <h2 class="rv">Quest Log</h2>
   <div class="ch-rule rv"></div>
 
   <div class="quest rv">
+    <i class="q-corner tr"></i><i class="q-corner br"></i>
     <span class="q-num">Quest 01</span>
     <h3>Elkheta E-Learning Platform</h3>
     <div class="q-role">Full Stack Developer, 2024 to present</div>
@@ -333,6 +410,7 @@ body { background: #080604; color: var(--parchment); font-family: 'Inter', syste
   </div>
 
   <div class="quest rv">
+    <i class="q-corner tr"></i><i class="q-corner br"></i>
     <span class="q-num">Quest 02</span>
     <h3>Ibright Schools</h3>
     <div class="q-role">Full Stack Developer</div>
@@ -344,6 +422,7 @@ body { background: #080604; color: var(--parchment); font-family: 'Inter', syste
   </div>
 
   <div class="quest rv">
+    <i class="q-corner tr"></i><i class="q-corner br"></i>
     <span class="q-num">Quest 03</span>
     <h3>GTE, General Telecom Establishment</h3>
     <div class="q-role">Full Stack Developer</div>
@@ -354,6 +433,7 @@ body { background: #080604; color: var(--parchment); font-family: 'Inter', syste
   </div>
 
   <div class="quest rv">
+    <i class="q-corner tr"></i><i class="q-corner br"></i>
     <span class="q-num">Quest 04</span>
     <h3>Granit API</h3>
     <div class="q-role">Backend Developer</div>
@@ -364,6 +444,7 @@ body { background: #080604; color: var(--parchment); font-family: 'Inter', syste
   </div>
 
   <div class="quest rv">
+    <i class="q-corner tr"></i><i class="q-corner br"></i>
     <span class="q-num">Quest 05</span>
     <h3>Razi Campaign</h3>
     <div class="q-role">Full Stack Developer</div>
@@ -373,6 +454,7 @@ body { background: #080604; color: var(--parchment); font-family: 'Inter', syste
   </div>
 
   <div class="quest rv">
+    <i class="q-corner tr"></i><i class="q-corner br"></i>
     <span class="q-num">Quest 06</span>
     <h3>Du Gateau</h3>
     <div class="q-role">Full Stack Developer</div>
@@ -383,6 +465,7 @@ body { background: #080604; color: var(--parchment); font-family: 'Inter', syste
   </div>
 
   <div class="quest rv">
+    <i class="q-corner tr"></i><i class="q-corner br"></i>
     <span class="q-num">Quest 07, personal side quest</span>
     <h3>DECEIT</h3>
     <div class="q-role">Personal Project</div>
@@ -391,7 +474,10 @@ body { background: #080604; color: var(--parchment); font-family: 'Inter', syste
   </div>
 </section>
 
+<div class="rune-div" aria-hidden="true"><span>✦</span></div>
+
 <section class="chapter" id="abilities">
+  <div class="ch-ghost" aria-hidden="true">III</div>
   <span class="ch-tag rv">Chapter III</span>
   <h2 class="rv">Abilities</h2>
   <div class="ch-rule rv"></div>
@@ -399,51 +485,54 @@ body { background: #080604; color: var(--parchment); font-family: 'Inter', syste
     <div class="abil rv">
       <h3>Backend</h3>
       <ul>
-        <li>PHP <em>advanced</em></li>
-        <li>Laravel <em>advanced</em></li>
-        <li>MySQL <em>advanced</em></li>
-        <li>REST API design <em>advanced</em></li>
-        <li>Redis <em>working knowledge</em></li>
+        <li><span class="sk">PHP <em>advanced</em></span><div class="bar-track"><i style="--w:95%"></i></div></li>
+        <li><span class="sk">Laravel <em>advanced</em></span><div class="bar-track"><i style="--w:95%"></i></div></li>
+        <li><span class="sk">MySQL <em>advanced</em></span><div class="bar-track"><i style="--w:90%"></i></div></li>
+        <li><span class="sk">REST API design <em>advanced</em></span><div class="bar-track"><i style="--w:90%"></i></div></li>
+        <li><span class="sk">Redis <em>working knowledge</em></span><div class="bar-track"><i style="--w:60%"></i></div></li>
       </ul>
     </div>
     <div class="abil rv">
       <h3>Frontend</h3>
       <ul>
-        <li>JavaScript <em>advanced</em></li>
-        <li>Vue.js 3 <em>working knowledge</em></li>
-        <li>Pinia <em>working knowledge</em></li>
-        <li>Tailwind CSS <em>working knowledge</em></li>
-        <li>Blade <em>advanced</em></li>
+        <li><span class="sk">JavaScript <em>advanced</em></span><div class="bar-track"><i style="--w:88%"></i></div></li>
+        <li><span class="sk">Vue.js 3 <em>working knowledge</em></span><div class="bar-track"><i style="--w:65%"></i></div></li>
+        <li><span class="sk">Pinia <em>working knowledge</em></span><div class="bar-track"><i style="--w:60%"></i></div></li>
+        <li><span class="sk">Tailwind CSS <em>working knowledge</em></span><div class="bar-track"><i style="--w:65%"></i></div></li>
+        <li><span class="sk">Blade <em>advanced</em></span><div class="bar-track"><i style="--w:90%"></i></div></li>
       </ul>
     </div>
     <div class="abil rv">
       <h3>Ops &amp; Tools</h3>
       <ul>
-        <li>Git <em>advanced</em></li>
-        <li>Linux <em>working knowledge</em></li>
-        <li>Docker <em>familiar</em></li>
-        <li>AWS <em>familiar</em></li>
-        <li>CI/CD basics <em>working knowledge</em></li>
+        <li><span class="sk">Git <em>advanced</em></span><div class="bar-track"><i style="--w:88%"></i></div></li>
+        <li><span class="sk">Linux <em>working knowledge</em></span><div class="bar-track"><i style="--w:65%"></i></div></li>
+        <li><span class="sk">Docker <em>familiar</em></span><div class="bar-track"><i style="--w:40%"></i></div></li>
+        <li><span class="sk">AWS <em>familiar</em></span><div class="bar-track"><i style="--w:35%"></i></div></li>
+        <li><span class="sk">CI/CD basics <em>working knowledge</em></span><div class="bar-track"><i style="--w:55%"></i></div></li>
       </ul>
     </div>
     <div class="abil rv">
       <h3>Beyond the stack</h3>
       <ul>
-        <li>Flutter / Dart <em>working knowledge</em></li>
-        <li>Three.js <em>learning, this site is the proof</em></li>
-        <li>Payment integrations <em>working knowledge</em></li>
-        <li>Arabic <em>native</em></li>
-        <li>English <em>intermediate</em></li>
+        <li><span class="sk">Flutter / Dart <em>working knowledge</em></span><div class="bar-track"><i style="--w:60%"></i></div></li>
+        <li><span class="sk">Three.js <em>learning, this site is the proof</em></span><div class="bar-track"><i style="--w:30%"></i></div></li>
+        <li><span class="sk">Payment integrations <em>working knowledge</em></span><div class="bar-track"><i style="--w:65%"></i></div></li>
+        <li><span class="sk">Arabic <em>native</em></span><div class="bar-track"><i style="--w:100%"></i></div></li>
+        <li><span class="sk">English <em>intermediate</em></span><div class="bar-track"><i style="--w:55%"></i></div></li>
       </ul>
     </div>
   </div>
 </section>
 
+<div class="rune-div" aria-hidden="true"><span>✦</span></div>
+
 <section class="chapter" id="journey">
+  <div class="ch-ghost" aria-hidden="true">IV</div>
   <span class="ch-tag rv">Chapter IV</span>
   <h2 class="rv">The Journey</h2>
   <div class="ch-rule rv"></div>
-  <div class="journey">
+  <div class="journey rv">
     <div class="j-item rv">
       <span class="j-date">Jan 2024, present</span>
       <h3>Elkheta</h3>
@@ -473,7 +562,10 @@ body { background: #080604; color: var(--parchment); font-family: 'Inter', syste
   </div>
 </section>
 
+<div class="rune-div" aria-hidden="true"><span>✦</span></div>
+
 <section class="chapter center" id="contact">
+  <div class="ch-ghost" aria-hidden="true">V</div>
   <span class="ch-tag rv">Final Chapter</span>
   <h2 class="rv">Send a Raven</h2>
   <div class="ch-rule rv"></div>
@@ -483,18 +575,22 @@ body { background: #080604; color: var(--parchment); font-family: 'Inter', syste
   </div>
   <div class="contact-grid">
     <a class="contact-card rv" href="mailto:beromara128@gmail.com">
+      <span class="c-icon">✉</span>
       <span class="c-label">Email</span>
       <span class="c-value">beromara128@gmail.com</span>
     </a>
     <a class="contact-card rv" href="tel:+201026236633">
+      <span class="c-icon">✆</span>
       <span class="c-label">Phone / WhatsApp</span>
       <span class="c-value">+20 102 623 6633</span>
     </a>
     <a class="contact-card rv" href="https://github.com/eslamabdallah74" target="_blank" rel="noopener">
+      <span class="c-icon">⬡</span>
       <span class="c-label">GitHub</span>
       <span class="c-value">eslamabdallah74</span>
     </a>
     <a class="contact-card rv" href="https://people.bayt.com/eslam-abdallah-93454901" target="_blank" rel="noopener">
+      <span class="c-icon">◆</span>
       <span class="c-label">Bayt Profile</span>
       <span class="c-value">eslam-abdallah</span>
     </a>
@@ -727,9 +823,18 @@ const heroUi = document.getElementById('heroUi');
 const pbar = document.getElementById('pbar');
 const navEl = document.getElementById('nav');
 
-/* Reveal on scroll */
+/* Reveal on scroll, staggered within each parent */
 const rvEls = document.querySelectorAll('.rv');
-if (SNAP || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+{
+  const counts = new Map();
+  for (const el of rvEls) {
+    const n = counts.get(el.parentElement) || 0;
+    el.style.setProperty('--d', Math.min(n * 0.09, 0.63) + 's');
+    counts.set(el.parentElement, n + 1);
+  }
+}
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (SNAP || !('IntersectionObserver' in window) || reducedMotion) {
   for (const el of rvEls) el.classList.add('on');
 } else {
   const io = new IntersectionObserver((entries) => {
@@ -739,12 +844,50 @@ if (SNAP || !('IntersectionObserver' in window) || window.matchMedia('(prefers-r
   }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
   for (const el of rvEls) io.observe(el);
 }
+
+/* Nav active section */
+{
+  const navLinks = [...document.querySelectorAll('.nav a')];
+  const secIo = new IntersectionObserver((entries) => {
+    for (const en of entries) {
+      if (!en.isIntersecting) continue;
+      for (const a of navLinks) a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id);
+    }
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  for (const s of document.querySelectorAll('.chapter')) secIo.observe(s);
+}
+
+/* Ghost numeral parallax */
+const ghosts = [...document.querySelectorAll('.ch-ghost')];
+const doParallax = !SNAP && !reducedMotion && tierName !== 'low';
+if (doParallax) {
+  let tick = false;
+  window.addEventListener('scroll', () => {
+    if (tick) return;
+    tick = true;
+    requestAnimationFrame(() => {
+      for (const g of ghosts) {
+        const r = g.parentElement.getBoundingClientRect();
+        g.style.transform = `translateY(${(r.top - window.innerHeight * 0.5) * -0.07}px)`;
+      }
+      tick = false;
+    });
+  }, { passive: true });
+}
+
+/* Cursor ember glow */
+const glowEl = document.getElementById('glow');
+let glowX = -400, glowY = -400;
+const doGlow = !SNAP && !reducedMotion && window.matchMedia('(pointer: fine)').matches;
+if (!doGlow) glowEl.style.display = 'none';
 const easeOut = (x) => 1 - Math.pow(1 - x, 4);
 const easeInOut = (x) => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 
 let mouse = new THREE.Vector2(MX, MY);
+let mousePx = { x: -400, y: -400 };
 window.addEventListener('mousemove', (e) => {
   mouse.set((e.clientX / window.innerWidth - 0.5) * 2, (e.clientY / window.innerHeight - 0.5) * 2);
+  mousePx.x = e.clientX; mousePx.y = e.clientY;
 });
 
 /* Bench mode drives frames with setTimeout because headless compositors may not tick RAF */
@@ -872,6 +1015,12 @@ function frame() {
   ring2.visible = !entered;
   for (const s of shards) s.visible = !entered;
   if (entered) coreLight.intensity = 18;
+
+  if (doGlow) {
+    glowX += (mousePx.x - glowX) * 0.09;
+    glowY += (mousePx.y - glowY) * 0.09;
+    glowEl.style.transform = `translate(${glowX - 190}px, ${glowY - 190}px)`;
+  }
 
   const r0 = performance.now();
   renderer.render(scene, camera);
