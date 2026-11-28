@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Eslam Abass | Full Stack Developer</title>
 <meta name="description" content="Eslam Abass, mid-level full stack developer. PHP, Laravel, Vue.js. Suez, Egypt.">
+<meta name="theme-color" content="#080604">
+<meta property="og:title" content="Eslam Abass | Full Stack Developer">
+<meta property="og:description" content="The grimoire of a full stack developer: quests, abilities, scrolls and the journey. PHP, Laravel, Vue.js.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='9' y='9' width='14' height='14' transform='rotate(45 16 16)' fill='%23080604' stroke='%23ff8a3d' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
@@ -125,7 +130,7 @@ body { background: #080604; color: var(--parchment); font-family: 'Inter', syste
 }
 @keyframes hintPulse { 0%, 100% { filter: brightness(0.85); } 50% { filter: brightness(1.2); } }
 @keyframes chevDrop { 0%, 100% { transform: translateY(0); opacity: 0.6; } 50% { transform: translateY(5px); opacity: 1; } }
-@media (max-width: 760px) { .scroll-hint { font-size: 0.64rem; letter-spacing: 0.22em; white-space: nowrap; } }
+@media (max-width: 760px) { .scroll-hint { font-size: 0.62rem; letter-spacing: 0.18em; max-width: 78vw; text-align: center; line-height: 2; } }
 .scroll-hint::after {
   content: ''; display: block; width: 1px; height: 34px; margin: 10px auto 0;
   background: linear-gradient(180deg, var(--ember), transparent);
@@ -148,6 +153,10 @@ body { background: #080604; color: var(--parchment); font-family: 'Inter', syste
   font-size: 0.95rem; letter-spacing: 0.06em; white-space: nowrap;
 }
 .nav .links { display: flex; gap: clamp(8px, 2.4vw, 28px); }
+@media (max-width: 760px) {
+  .nav .links { overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
+  .nav .links::-webkit-scrollbar { display: none; }
+}
 .nav .links a {
   color: var(--muted); text-decoration: none; white-space: nowrap;
   font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase;
@@ -394,6 +403,8 @@ body { background: #080604; color: var(--parchment); font-family: 'Inter', syste
 .journey.on::before { transform: scaleY(1); }
 .j-item::before { transition: box-shadow 0.4s; }
 .journey.on .j-item::before { animation: dotPulse 2.6s ease-in-out infinite; }
+.j-item:first-child::before { background: var(--ember); }
+.j-item .j-now { color: var(--ember); font-size: 0.68rem; letter-spacing: 0.22em; text-transform: uppercase; margin-left: 10px; }
 @keyframes dotPulse {
   0%, 100% { box-shadow: 0 0 6px rgba(255, 138, 61, 0.4); }
   50% { box-shadow: 0 0 14px rgba(255, 138, 61, 0.85); }
@@ -445,7 +456,19 @@ body { background: #080604; color: var(--parchment); font-family: 'Inter', syste
 #soundToggle .st-ic { color: var(--ember); font-size: 0.95rem; }
 #soundToggle[aria-pressed="true"] { color: var(--gold); border-color: rgba(255, 138, 61, 0.6); }
 #soundToggle[aria-pressed="true"] .st-ic { animation: runePulse 2s ease-in-out infinite; }
-@media (max-width: 760px) { #soundToggle { left: auto; right: 14px; top: 14px; bottom: auto; } }
+@media (max-width: 760px) {
+  #soundToggle { left: auto; right: 14px; top: 14px; bottom: auto; }
+  body.nav-on #soundToggle { display: none; }
+}
+/* Mini sound button inside the nav, mobile only */
+#soundToggleNav {
+  display: none; align-items: center; justify-content: center;
+  min-width: 40px; min-height: 40px; cursor: pointer;
+  background: none; border: 1px solid rgba(232, 185, 106, 0.3); border-radius: 3px;
+  color: var(--muted); font-size: 0.9rem; flex: none;
+}
+#soundToggleNav[aria-pressed="true"] { color: var(--ember); border-color: rgba(255, 138, 61, 0.6); }
+@media (max-width: 760px) { body.nav-on #soundToggleNav { display: flex; } }
 
 /* Cursor ember glow */
 #glow {
@@ -509,10 +532,12 @@ body { background: #080604; color: var(--parchment); font-family: 'Inter', syste
     <a href="#journey">Journey</a>
     <a href="#contact">Contact</a>
   </div>
+  <button id="soundToggleNav" aria-pressed="false" aria-label="Toggle ambient sound">♪</button>
 </nav>
 
 <div id="spacer"></div>
 
+<main>
 <section class="chapter" id="about">
   <div class="ch-ghost" aria-hidden="true">I</div>
   <span class="ch-tag rv">Chapter I</span>
@@ -556,6 +581,7 @@ body { background: #080604; color: var(--parchment); font-family: 'Inter', syste
   <span class="ch-tag rv">Chapter II</span>
   <h2 class="rv">Quest Log</h2>
   <div class="ch-rule rv"></div>
+  <p class="rv tier-intro">Every project a quest, every quest a lesson. The work that forged the craft.</p>
 
   <div class="quest rv">
     <i class="q-corner tr"></i><i class="q-corner br"></i>
@@ -743,9 +769,10 @@ body { background: #080604; color: var(--parchment); font-family: 'Inter', syste
   <span class="ch-tag rv">Chapter V</span>
   <h2 class="rv">The Journey</h2>
   <div class="ch-rule rv"></div>
+  <p class="rv tier-intro">From freelance gigs in Suez to teams across the Gulf. Still climbing.</p>
   <div class="journey rv">
     <div class="j-item rv">
-      <span class="j-date">Jan 2024, present</span>
+      <span class="j-date">Jan 2024, present<span class="j-now">current chapter</span></span>
       <h3>Elkheta</h3>
       <div class="j-loc">Full Stack Developer, Egypt, remote</div>
       <p>Building and running the core e-learning platform: exam engine, payments,
@@ -815,6 +842,7 @@ body { background: #080604; color: var(--parchment); font-family: 'Inter', syste
     </a>
   </div>
 </section>
+</main>
 
 <footer class="footer">
   <p>Eslam Abass, Suez, Egypt. Built with Three.js and too much coffee. No frameworks
@@ -1272,6 +1300,7 @@ function frame() {
   heroUi.style.visibility = p > 0.55 ? 'hidden' : 'visible';
   pbar.style.width = (pageP * 100) + '%';
   navEl.classList.toggle('on', p > 0.9);
+  document.body.classList.toggle('nav-on', p > 0.9);
   updateNavActive();
   blob.visible = !entered;
   ring1.visible = !entered;
@@ -1382,7 +1411,7 @@ function blip(freq = 620, dur = 0.06, vol = 0.08) {
   o.start(); o.stop(t + dur + 0.03);
 }
 
-soundBtn.addEventListener('click', () => {
+function flipSound() {
   if (!actx) initAudio();
   if (actx.state === 'suspended') actx.resume();
   soundOn = !soundOn;
@@ -1392,8 +1421,12 @@ soundBtn.addEventListener('click', () => {
   master.gain.linearRampToValueAtTime(soundOn ? 0.5 : 0, t + 0.8);
   soundBtn.setAttribute('aria-pressed', String(soundOn));
   soundBtn.querySelector('.st-tx').textContent = soundOn ? 'Sound on' : 'Sound off';
+  const navBtn = document.getElementById('soundToggleNav');
+  navBtn.setAttribute('aria-pressed', String(soundOn));
   if (soundOn) blip(520, 0.09, 0.1);
-});
+}
+soundBtn.addEventListener('click', flipSound);
+document.getElementById('soundToggleNav').addEventListener('click', flipSound);
 
 document.addEventListener('visibilitychange', () => {
   if (!actx) return;
