@@ -23,7 +23,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 76px; }
 :focus-visible { outline: 1px solid var(--ember); outline-offset: 3px; }
 body { background: #080604; color: var(--parchment); font-family: 'Inter', system-ui, sans-serif; overflow-x: hidden; }
 #gl { position: fixed; inset: 0; z-index: 0; }
-#spacer { height: 125vh; }
+#spacer { height: 112vh; }
 
 .grain {
   position: fixed; inset: -50%; z-index: 40; pointer-events: none;
@@ -57,7 +57,27 @@ body { background: #080604; color: var(--parchment); font-family: 'Inter', syste
   font-size: clamp(2.9rem, 10.5vw, 8.6rem);
   font-weight: 700; line-height: 1.02; letter-spacing: 0.02em;
   color: var(--parchment);
-  text-shadow: 0 0 34px rgba(255, 138, 61, 0.35), 0 2px 0 rgba(0,0,0,0.6);
+  text-shadow:
+    0 0 34px rgba(255, 138, 61, 0.35),
+    0 2px 0 rgba(0,0,0,0.6),
+    0 0 18px rgba(0,0,0,0.95),
+    0 6px 30px rgba(0,0,0,0.9),
+    0 0 90px rgba(0,0,0,0.85);
+}
+.hero-title .lt {
+  display: inline-block;
+  opacity: 0; transform: translateY(0.35em) rotate(2deg);
+  transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(0.15s + var(--i) * 55ms);
+}
+.hero-title.lit .lt { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-title .lt { opacity: 1; transform: none; transition: none; }
+}
+.hero-line {
+  margin-top: 2.2vh; color: #cfc2ab; font-size: clamp(0.82rem, 1.7vw, 1rem);
+  letter-spacing: 0.06em; font-style: italic; max-width: 34em;
+  text-shadow: 0 0 12px rgba(0,0,0,0.95), 0 2px 8px rgba(0,0,0,0.9);
 }
 .hero-rule {
   width: min(340px, 50vw); height: 1px; margin: 2.6vh auto 0;
@@ -74,7 +94,7 @@ body { background: #080604; color: var(--parchment); font-family: 'Inter', syste
   font-size: clamp(0.95rem, 2.1vw, 1.4rem); color: var(--gold); letter-spacing: 0.14em;
 }
 .hero-stack { margin-top: 1.4vh; color: var(--muted); font-size: clamp(0.72rem, 1.5vw, 0.88rem); letter-spacing: 0.3em; text-transform: uppercase; }
-.hero-ui > * { opacity: 0; }
+.hero-ui > *:not(.hero-title) { opacity: 0; }
 
 .hud {
   position: fixed; z-index: 10; color: var(--muted);
@@ -86,7 +106,7 @@ body { background: #080604; color: var(--parchment); font-family: 'Inter', syste
 .hud-tr { top: 26px; right: 30px; text-align: right; }
 .hud-bl { bottom: 26px; left: 30px; }
 .hud-br { bottom: 26px; right: 30px; text-align: right; }
-.hud::before, .hud::after { content: ''; position: absolute; width: 14px; height: 14px; border-color: rgba(232, 185, 106, 0.5); border-style: solid; }
+.hud::before { content: ''; position: absolute; width: 14px; height: 14px; border-color: rgba(232, 185, 106, 0.5); border-style: solid; }
 .hud-tl::before { top: -8px; left: -10px; border-width: 1px 0 0 1px; }
 .hud-tr::before { top: -8px; right: -10px; border-width: 1px 1px 0 0; }
 .hud-bl::before { bottom: -8px; left: -10px; border-width: 0 0 1px 1px; }
@@ -442,6 +462,7 @@ body { background: #080604; color: var(--parchment); font-family: 'Inter', syste
   <div class="hero-rule" data-appear="0.55"></div>
   <p class="hero-sub" data-appear="0.75">Full Stack Developer</p>
   <p class="hero-stack" data-appear="0.95">PHP &nbsp;·&nbsp; Laravel &nbsp;·&nbsp; Vue.js</p>
+  <p class="hero-line" data-appear="1.1">I turn complex problems into clean, working products that real people use every day.</p>
 </div>
 <div class="scroll-hint" data-appear="1.4"><span class="hint-text">Scroll to enter the grimoire</span><span class="chev">⌄</span></div>
 
@@ -985,6 +1006,28 @@ const appearEls = [...document.querySelectorAll('[data-appear]')];
 /* Zero the hero elements from JS so a no-JS visitor still sees the name */
 for (const el of appearEls) { if (!SNAP) el.style.opacity = '0'; }
 const heroUi = document.getElementById('heroUi');
+/* Kinetic letter reveal for the name */
+{
+  const title = heroUi.querySelector('.hero-title');
+  const frag = document.createDocumentFragment();
+  let li = 0;
+  for (const node of [...title.childNodes]) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      for (const ch of node.textContent) {
+        const s = document.createElement('span');
+        s.className = 'lt';
+        s.style.setProperty('--i', li++);
+        s.textContent = ch;
+        frag.appendChild(s);
+      }
+    } else {
+      frag.appendChild(node.cloneNode(true));
+    }
+  }
+  title.textContent = '';
+  title.appendChild(frag);
+  requestAnimationFrame(() => title.classList.add('lit'));
+}
 const pbar = document.getElementById('pbar');
 const navEl = document.getElementById('nav');
 
