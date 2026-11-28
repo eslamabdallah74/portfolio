@@ -1240,7 +1240,8 @@ function frame() {
   const dt = (nowMs - lastNow) / 1000;
   lastNow = nowMs;
   const live = baseTime + dt;
-  const T = FIXED_T !== null ? FIXED_T : live;
+  // Reduced motion: freeze time after the intro completes so the scene is static and all content is simply visible
+  const T = FIXED_T !== null ? FIXED_T : (reducedMotion ? 3.2 : live);
   const e = FIXED_P !== null ? FIXED_P
     : Math.min(Math.max(window.scrollY / Math.max(window.innerHeight * 1.1, 1), 0), 1);
   const p = e; // entry progress drives the hero effects
