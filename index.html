@@ -52,6 +52,7 @@ body { background: #080604; color: var(--parchment); font-family: 'Inter', syste
   position: fixed; inset: 0; z-index: 10;
   display: flex; flex-direction: column; justify-content: center; align-items: center;
   text-align: center; pointer-events: none; padding: 0 6vw;
+  transform: translateY(-9vh);
 }
 .hero-kicker {
   color: var(--gold); letter-spacing: 0.5em; text-transform: uppercase;
@@ -69,15 +70,10 @@ body { background: #080604; color: var(--parchment); font-family: 'Inter', syste
     0 6px 30px rgba(0,0,0,0.9),
     0 0 90px rgba(0,0,0,0.85);
 }
-.hero-title .lt {
-  display: inline-block;
-  opacity: 0; transform: translateY(0.35em) rotate(2deg);
-  transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
-  transition-delay: calc(0.15s + var(--i) * 55ms);
-}
-.hero-title.lit .lt { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) {
-  .hero-title .lt { opacity: 1; transform: none; transition: none; }
+.hero-ar {
+  margin-top: 1.2vh; color: var(--gold); font-size: clamp(1.05rem, 2.6vw, 1.7rem);
+  letter-spacing: 0; line-height: 1.4;
+  text-shadow: 0 0 14px rgba(0,0,0,0.95), 0 2px 10px rgba(0,0,0,0.9);
 }
 .hero-line {
   margin-top: 2.2vh; color: #cfc2ab; font-size: clamp(0.82rem, 1.7vw, 1rem);
@@ -99,7 +95,7 @@ body { background: #080604; color: var(--parchment); font-family: 'Inter', syste
   font-size: clamp(0.95rem, 2.1vw, 1.4rem); color: var(--gold); letter-spacing: 0.14em;
 }
 .hero-stack { margin-top: 1.4vh; color: var(--muted); font-size: clamp(0.72rem, 1.5vw, 0.88rem); letter-spacing: 0.3em; text-transform: uppercase; }
-.hero-ui > *:not(.hero-title) { opacity: 0; }
+.hero-ui > *:not(.hero-name) { opacity: 0; }
 
 .hud {
   position: fixed; z-index: 10; color: var(--muted);
@@ -443,32 +439,7 @@ body { background: #080604; color: var(--parchment); font-family: 'Inter', syste
   .nav .links a { font-size: 0.6rem; letter-spacing: 0.12em; }
 }
 
-/* Sound toggle */
-#soundToggle {
-  position: fixed; left: 26px; bottom: 62px; z-index: 40;
-  display: flex; align-items: center; gap: 9px; cursor: pointer;
-  background: rgba(8, 6, 4, 0.8); border: 1px solid rgba(232, 185, 106, 0.3);
-  border-radius: 3px; padding: 9px 16px; min-height: 40px;
-  color: var(--muted); font-size: 0.66rem; letter-spacing: 0.24em; text-transform: uppercase;
-  transition: color 0.2s, border-color 0.2s;
-}
-#soundToggle:hover { color: var(--gold); border-color: var(--gold); }
-#soundToggle .st-ic { color: var(--ember); font-size: 0.95rem; }
-#soundToggle[aria-pressed="true"] { color: var(--gold); border-color: rgba(255, 138, 61, 0.6); }
-#soundToggle[aria-pressed="true"] .st-ic { animation: runePulse 2s ease-in-out infinite; }
-@media (max-width: 760px) {
-  #soundToggle { left: auto; right: 14px; top: 14px; bottom: auto; }
-  body.nav-on #soundToggle { display: none; }
-}
-/* Mini sound button inside the nav, mobile only */
-#soundToggleNav {
-  display: none; align-items: center; justify-content: center;
-  min-width: 40px; min-height: 40px; cursor: pointer;
-  background: none; border: 1px solid rgba(232, 185, 106, 0.3); border-radius: 3px;
-  color: var(--muted); font-size: 0.9rem; flex: none;
-}
-#soundToggleNav[aria-pressed="true"] { color: var(--ember); border-color: rgba(255, 138, 61, 0.6); }
-@media (max-width: 760px) { body.nav-on #soundToggleNav { display: flex; } }
+
 
 /* Cursor ember glow */
 #glow {
@@ -495,15 +466,11 @@ body { background: #080604; color: var(--parchment); font-family: 'Inter', syste
 <div class="grain"></div>
 <div id="glow"></div>
 
-<button id="soundToggle" aria-pressed="false" aria-label="Toggle ambient sound">
-  <span class="st-ic">♪</span><span class="st-tx">Sound off</span>
-</button>
-
 <noscript>
 <style>
   .hero-ui > *, .hud, .scroll-hint, .rv { opacity: 1 !important; transform: none !important; }
   .nav { opacity: 1 !important; pointer-events: auto !important; position: absolute; }
-  #soundToggle, .scroll-hint { display: none; }
+  .scroll-hint { display: none; }
 </style>
 </noscript>
 
@@ -514,7 +481,10 @@ body { background: #080604; color: var(--parchment); font-family: 'Inter', syste
 
 <div class="hero-ui" id="heroUi">
   <p class="hero-kicker" data-appear="0.7">Suez, Egypt</p>
-  <h1 class="hero-title" data-appear="0.15">ESLAM<br>ABASS</h1>
+  <div class="hero-name" id="heroName">
+    <h1 class="hero-title">ESLAM<br>ABASS</h1>
+    <p class="hero-ar" lang="ar" dir="rtl">إسلام عباس</p>
+  </div>
   <div class="hero-rule" data-appear="0.55"></div>
   <p class="hero-sub" data-appear="0.75">Full Stack Developer</p>
   <p class="hero-stack" data-appear="0.95">PHP &nbsp;·&nbsp; Laravel &nbsp;·&nbsp; Vue.js</p>
@@ -532,7 +502,6 @@ body { background: #080604; color: var(--parchment); font-family: 'Inter', syste
     <a href="#journey">Journey</a>
     <a href="#contact">Contact</a>
   </div>
-  <button id="soundToggleNav" aria-pressed="false" aria-label="Toggle ambient sound">♪</button>
 </nav>
 
 <div id="spacer"></div>
@@ -960,7 +929,7 @@ float snoise(vec3 v){
 
 const blobUniforms = {
   uTime: { value: 0 },
-  uAmp: { value: 0.0 },
+  uAmp: { value: 0.34 },
   uMouse: { value: new THREE.Vector2(0, 0) },
   uDisperse: { value: 0.0 },
 };
@@ -975,11 +944,12 @@ const blobMat = new THREE.ShaderMaterial({
     varying vec3 vWorldPos;
     varying vec3 vWorldNormal;
     void main() {
-      float t = uTime * 0.3;
+      float t = uTime * 0.35;
       float n = snoise(normal * 1.5 + t);
       float n2 = snoise(normal * 4.0 - t * 1.3) * 0.4;
-      float mouseBoost = 1.0 + length(uMouse) * 0.8;
-      float d = (n + n2) * uAmp * mouseBoost;
+      float n3 = snoise(normal * 7.5 + uTime * 0.9) * 0.06;
+      float mouseBoost = 1.0 + length(uMouse) * 0.5;
+      float d = (n + n2 + n3) * uAmp * mouseBoost;
       vec3 displaced = position + normal * d;
       displaced += normal * uDisperse * (2.0 + snoise(normal * 2.0 + t) * 1.5);
       vNoise = n * 0.5 + 0.5;
@@ -998,26 +968,88 @@ const blobMat = new THREE.ShaderMaterial({
       vec3 char_ = vec3(0.06, 0.035, 0.02);
       vec3 ember = vec3(1.0, 0.42, 0.13);
       vec3 gold = vec3(0.95, 0.72, 0.35);
-      float cracks = smoothstep(0.55, 0.78, vNoise);
+      float cracks = smoothstep(0.62, 0.86, vNoise);
       vec3 col = char_;
-      col += ember * cracks * 1.1;
+      col += ember * cracks * 0.55;
       col += ember * fresnel * 0.4;
       col = mix(col, gold, pow(fresnel, 3.0) * 0.3);
       gl_FragColor = vec4(col, 1.0);
     }`,
 });
 
+/* Sculpt a sphere into a creature head: elongated skull, tapered jaw, brow ridge */
+function sculptHead(geo) {
+  const pos = geo.attributes.position;
+  const v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    const ny = v.y / 2.3;
+    v.y *= 1.05;
+    if (ny < -0.15) {
+      const jaw = Math.min((-ny - 0.15) / 0.85, 1);
+      v.x *= 1 - jaw * 0.34;
+      v.z *= 1 - jaw * 0.16;
+    }
+    if (v.y < -2.0) v.y = -2.0 - (v.y + 2.0) * 0.35; // rounded chin, no spike
+    if (ny > 0.15) v.x *= 1.08; // temple width
+    if (v.z > 0 && ny > 0.3 && ny < 0.55) {
+      v.z += 0.12 * Math.sin(((ny - 0.3) / 0.25) * Math.PI); // brow ridge above the eyes
+    }
+    if (v.z < -1.4) v.z *= 0.9;
+    pos.setXYZ(i, v.x, v.y, v.z);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
 /* Scene objects, rebuilt when the tier changes */
-let blob, ring1, ring2, embers, shards = [];
+let creature, headMesh, eyeL, eyeR, pupilL, pupilR, glowL, glowR, ring1, ring2, embers, shards = [];
+let eyeMat, pupilMat, glowMatL, glowMatR;
 function buildScene(tier) {
   const cfg = TIERS[tier];
-  if (blob) { scene.remove(blob); blob.geometry.dispose(); }
+  if (creature) {
+    scene.remove(creature);
+    creature.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+  }
   for (const o of [ring1, ring2, embers, ...shards]) {
     if (o) { scene.remove(o); o.geometry.dispose(); o.material.dispose(); }
   }
   shards = [];
-  blob = new THREE.Mesh(new THREE.IcosahedronGeometry(2.3, cfg.blobDetail), blobMat);
-  scene.add(blob);
+
+  creature = new THREE.Group();
+  headMesh = new THREE.Mesh(sculptHead(new THREE.IcosahedronGeometry(2.3, cfg.blobDetail)), blobMat);
+  creature.add(headMesh);
+
+  /* Ember eyes with dark slit pupils that track the cursor */
+  eyeMat = new THREE.MeshBasicMaterial({ color: 0xffc25e, transparent: true });
+  pupilMat = new THREE.MeshBasicMaterial({ color: 0x070403, transparent: true });
+  const eyeGeo = new THREE.SphereGeometry(0.38, 20, 14);
+  const pupilGeo = new THREE.SphereGeometry(0.2, 14, 10);
+  function makeEye(side) {
+    const g = new THREE.Group();
+    const ball = new THREE.Mesh(eyeGeo, eyeMat);
+    ball.scale.set(1, 0.72, 0.55);
+    g.add(ball);
+    const pupil = new THREE.Mesh(pupilGeo, pupilMat);
+    pupil.scale.set(0.5, 1.35, 0.5);
+    pupil.position.z = 0.2;
+    g.add(pupil);
+    const gm = new THREE.SpriteMaterial({ map: dotTex, color: 0xffb050, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false });
+    const glow = new THREE.Sprite(gm);
+    glow.scale.set(1.15, 1.15, 1);
+    glow.position.z = 0.26;
+    g.add(glow);
+    g.position.set(0.84 * side, 0.55, 1.88);
+    creature.add(g);
+    return { group: g, ball, pupil, glowMat: gm };
+  }
+  const eL = makeEye(-1), eR = makeEye(1);
+  eyeL = eL.group; pupilL = eL.pupil; glowMatL = eL.glowMat;
+  eyeR = eR.group; pupilR = eR.pupil; glowMatR = eR.glowMat;
+
+  creature.position.y = -2.05;
+  creature.scale.setScalar(0.8);
+  scene.add(creature);
 
   function ring(radius, color, opacity, tilt) {
     const m = new THREE.Mesh(
@@ -1071,28 +1103,8 @@ const appearEls = [...document.querySelectorAll('[data-appear]')];
 /* Zero the hero elements from JS so a no-JS visitor still sees the name */
 for (const el of appearEls) { if (!SNAP) el.style.opacity = '0'; }
 const heroUi = document.getElementById('heroUi');
-/* Kinetic letter reveal for the name */
-{
-  const title = heroUi.querySelector('.hero-title');
-  const frag = document.createDocumentFragment();
-  let li = 0;
-  for (const node of [...title.childNodes]) {
-    if (node.nodeType === Node.TEXT_NODE) {
-      for (const ch of node.textContent) {
-        const s = document.createElement('span');
-        s.className = 'lt';
-        s.style.setProperty('--i', li++);
-        s.textContent = ch;
-        frag.appendChild(s);
-      }
-    } else {
-      frag.appendChild(node.cloneNode(true));
-    }
-  }
-  title.textContent = '';
-  title.appendChild(frag);
-  requestAnimationFrame(() => title.classList.add('lit'));
-}
+const heroName = document.getElementById('heroName');
+let nextBlink = 3.2, blinkStart = 0;
 const pbar = document.getElementById('pbar');
 const navEl = document.getElementById('nav');
 
@@ -1250,7 +1262,7 @@ function frame() {
 
   adaptQuality(dt);
 
-  const intro = easeInOut(Math.min(T / 3.0, 1));
+  const intro = easeInOut(Math.min(T / 1.4, 1));
   let z = 26 - intro * 17.5;
   z -= easeInOut(p) * 10;
   z *= portraitBoost; // pull back on portrait screens so the core is not cropped
@@ -1260,11 +1272,31 @@ function frame() {
   camera.lookAt(0, 0, 0);
 
   blobUniforms.uTime.value = T;
-  blobUniforms.uAmp.value = 0.22 + intro * 0.5;
   blobUniforms.uMouse.value.lerp(mouse, 0.06);
   blobUniforms.uDisperse.value = easeInOut(Math.max(p - 0.35, 0) / 0.65) * 1.6;
-  blob.rotation.y = T * 0.1;
-  blob.rotation.x = Math.sin(T * 0.1) * 0.12;
+
+  /* The guardian: cursor tracking + idle look-around + breathing + blinks, moving from frame one */
+  const idleY = Math.sin(T * 0.45) * 0.3 + Math.sin(T * 0.21 + 1.7) * 0.12;
+  const idleX = Math.sin(T * 0.33 + 0.6) * 0.1 + Math.sin(T * 0.9) * 0.02;
+  const lookTgtY = Math.max(-0.7, Math.min(0.7, mouse.x * 0.55 + idleY * 0.55));
+  const lookTgtX = Math.max(-0.4, Math.min(0.4, -mouse.y * 0.35 + idleX + 0.14)); // face tilted slightly up toward the visitor
+  creature.rotation.y += (lookTgtY - creature.rotation.y) * 0.06;
+  creature.rotation.x += (lookTgtX - creature.rotation.x) * 0.06;
+  const pupX = Math.max(-0.1, Math.min(0.1, mouse.x * 0.09 + idleY * 0.06));
+  const pupY = Math.max(-0.08, Math.min(0.08, -mouse.y * 0.07 + idleX * 0.05));
+  pupilL.position.x = pupX; pupilR.position.x = pupX;
+  pupilL.position.y = pupY; pupilR.position.y = pupY;
+  const breath = Math.sin(T * 1.25);
+  creature.scale.setScalar(0.8 * (1 + breath * 0.025));
+  blobUniforms.uAmp.value = 0.34 + breath * 0.06;
+  if (T > nextBlink) { blinkStart = T; nextBlink = T + 2.8 + Math.random() * 3.5; }
+  const blinkPh = (T - blinkStart) / 0.16;
+  const blinkS = blinkPh < 1 ? 1 - Math.sin(Math.min(blinkPh, 1) * Math.PI) * 0.85 : 1;
+  eyeL.children[0].scale.y = 0.72 * blinkS;
+  eyeR.children[0].scale.y = 0.72 * blinkS;
+  const eyeFade = 1 - Math.min(p * 1.5, 1);
+  eyeMat.opacity = eyeFade; pupilMat.opacity = eyeFade;
+  glowMatL.opacity = 0.75 * eyeFade; glowMatR.opacity = 0.75 * eyeFade;
 
   coreLight.intensity = 60 + Math.sin(T * 2.3) * 12 + Math.sin(T * 5.1) * 5;
 
@@ -1298,12 +1330,15 @@ function frame() {
     el.style.opacity = a * (1 - easeInOut(Math.min(p * 2.2, 1)));
     el.style.transform = `translateY(${(1 - a) * 26 - p * 60}px)`;
   }
+  /* The name is never hidden: static from first paint, only drifts out on scroll */
+  heroName.style.opacity = 1 - easeInOut(Math.min(p * 2.2, 1));
+  heroName.style.transform = `translateY(${-p * 60}px)`;
   heroUi.style.visibility = p > 0.55 ? 'hidden' : 'visible';
   pbar.style.width = (pageP * 100) + '%';
   navEl.classList.toggle('on', p > 0.9);
   document.body.classList.toggle('nav-on', p > 0.9);
   updateNavActive();
-  blob.visible = !entered;
+  creature.visible = !entered;
   ring1.visible = !entered;
   ring2.visible = !entered;
   for (const s of shards) s.visible = !entered;
@@ -1354,96 +1389,6 @@ function fitCamera() {
 }
 fitCamera();
 window.addEventListener('resize', fitCamera);
-
-/* ---------- Ambient sound (WebAudio, no assets, gesture-gated) ---------- */
-const soundBtn = document.getElementById('soundToggle');
-let actx = null, master = null, soundOn = false;
-
-function initAudio() {
-  actx = new (window.AudioContext || window.webkitAudioContext)();
-  master = actx.createGain();
-  master.gain.value = 0;
-  master.connect(actx.destination);
-
-  // Low ember drone: two sines + a faint triangle through a slow-breathing lowpass
-  const lp = actx.createBiquadFilter();
-  lp.type = 'lowpass'; lp.frequency.value = 240; lp.Q.value = 0.6;
-  const droneGain = actx.createGain(); droneGain.gain.value = 0.16;
-  [[55, 'sine', 0.5], [82.41, 'sine', 0.35], [110.3, 'triangle', 0.08]].forEach(([f, type, v]) => {
-    const o = actx.createOscillator(); o.type = type; o.frequency.value = f;
-    const g = actx.createGain(); g.gain.value = v;
-    o.connect(g); g.connect(lp); o.start();
-  });
-  const lfo = actx.createOscillator(); lfo.frequency.value = 0.07;
-  const lfoG = actx.createGain(); lfoG.gain.value = 70;
-  lfo.connect(lfoG); lfoG.connect(lp.frequency); lfo.start();
-  lp.connect(droneGain); droneGain.connect(master);
-
-  // Occasional soft ember crackles from filtered noise
-  const len = Math.floor(actx.sampleRate * 0.4);
-  const noiseBuf = actx.createBuffer(1, len, actx.sampleRate);
-  const nd = noiseBuf.getChannelData(0);
-  for (let i = 0; i < len; i++) nd[i] = Math.random() * 2 - 1;
-  (function crackle() {
-    if (soundOn && actx.state === 'running') {
-      const t = actx.currentTime;
-      const src = actx.createBufferSource(); src.buffer = noiseBuf;
-      const bp = actx.createBiquadFilter(); bp.type = 'bandpass';
-      bp.frequency.value = 1400 + Math.random() * 2400; bp.Q.value = 9;
-      const g = actx.createGain();
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(0.05 + Math.random() * 0.05, t + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08 + Math.random() * 0.12);
-      src.connect(bp); bp.connect(g); g.connect(master);
-      src.start(); src.stop(t + 0.3);
-    }
-    setTimeout(crackle, 2200 + Math.random() * 4800);
-  })();
-}
-
-function blip(freq = 620, dur = 0.06, vol = 0.08) {
-  if (!soundOn || !actx || actx.state !== 'running') return;
-  const t = actx.currentTime;
-  const o = actx.createOscillator(); o.type = 'sine'; o.frequency.value = freq;
-  const g = actx.createGain();
-  g.gain.setValueAtTime(vol, t);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g); g.connect(master);
-  o.start(); o.stop(t + dur + 0.03);
-}
-
-function flipSound() {
-  if (!actx) initAudio();
-  if (actx.state === 'suspended') actx.resume();
-  soundOn = !soundOn;
-  const t = actx.currentTime;
-  master.gain.cancelScheduledValues(t);
-  master.gain.setValueAtTime(master.gain.value, t);
-  master.gain.linearRampToValueAtTime(soundOn ? 0.5 : 0, t + 0.8);
-  soundBtn.setAttribute('aria-pressed', String(soundOn));
-  soundBtn.querySelector('.st-tx').textContent = soundOn ? 'Sound on' : 'Sound off';
-  const navBtn = document.getElementById('soundToggleNav');
-  navBtn.setAttribute('aria-pressed', String(soundOn));
-  if (soundOn) blip(520, 0.09, 0.1);
-}
-soundBtn.addEventListener('click', flipSound);
-document.getElementById('soundToggleNav').addEventListener('click', flipSound);
-
-document.addEventListener('visibilitychange', () => {
-  if (!actx) return;
-  if (document.hidden) actx.suspend();
-  else if (soundOn) actx.resume();
-});
-
-// Subtle UI ticks
-for (const a of document.querySelectorAll('.nav a, .contact-card, .rf-btn, .inline-link')) {
-  a.addEventListener('click', () => blip(520, 0.06, 0.07));
-}
-if (window.matchMedia('(pointer: fine)').matches) {
-  for (const c of document.querySelectorAll('.quest, .rune, .abil, .contact-card')) {
-    c.addEventListener('mouseenter', () => blip(880, 0.03, 0.02));
-  }
-}
 
 /* Raven form: opens the visitor's mail app with a prefilled message */
 document.getElementById('ravenForm').addEventListener('submit', (ev) => {
