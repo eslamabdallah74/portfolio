@@ -1412,21 +1412,31 @@ window.addEventListener('resize', fitCamera);
 
 /* Copy email address with feedback */
 const copyBtn = document.getElementById('copyEmail');
-copyBtn.addEventListener('click', async () => {
+copyBtn.addEventListener('click', () => {
   const addr = 'beromara128@gmail.com';
-  try {
-    await navigator.clipboard.writeText(addr);
-  } catch (e) {
+  const done = () => {
+    copyBtn.textContent = 'Copied ✓';
+    copyBtn.classList.add('copied');
+    setTimeout(() => { copyBtn.textContent = 'Copy address'; copyBtn.classList.remove('copied'); }, 1800);
+  };
+  const fallback = () => {
     const ta = document.createElement('textarea');
     ta.value = addr;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
     document.body.appendChild(ta);
     ta.select();
-    document.execCommand('copy');
+    try { document.execCommand('copy'); } catch (e) {}
     ta.remove();
+    done();
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    Promise.race([
+      navigator.clipboard.writeText(addr),
+      new Promise((_, rej) => setTimeout(rej, 900))
+    ]).then(done).catch(fallback);
+  } else {
+    fallback();
   }
-  copyBtn.textContent = 'Copied ✓';
-  copyBtn.classList.add('copied');
-  setTimeout(() => { copyBtn.textContent = 'Copy address'; copyBtn.classList.remove('copied'); }, 1800);
 });
 
 if (SNAP) {
