@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laravel View Composers: Sharing Data Across Blade Views Efficiently | Eslam Abass</title>
+<meta name="description" content="How View Composers inject shared data into Blade views, keeping controllers slim.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ember: #ff8a3d;
+  --gold: #e8b96a;
+  --parchment: #ece0c8;
+  --muted: #a3937c;
+  --code-bg: #0d0906;
+  --code-text: #d9cdb2;
+  --comment: #8f9c77;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: #080604;
+  background-image: radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255, 138, 61, 0.05), transparent 60%);
+  color: var(--parchment);
+  font-family: 'Inter', system-ui, sans-serif;
+  line-height: 1.75;
+  min-height: 100vh;
+}
+::selection { background: rgba(255, 138, 61, 0.35); color: #fff; }
+.page { max-width: 720px; margin: 0 auto; padding: 48px 24px 96px; }
+.topnav { margin-bottom: 56px; }
+.topnav a {
+  font-family: 'Cinzel', serif; font-size: 0.82rem; letter-spacing: 0.12em;
+  color: var(--gold); text-decoration: none; text-transform: uppercase;
+}
+.topnav a:hover { color: var(--ember); }
+.scroll-tag {
+  font-family: 'Cinzel', serif; font-size: 0.78rem; letter-spacing: 0.3em;
+  text-transform: uppercase; color: var(--ember); display: block; margin-bottom: 14px;
+}
+h1 {
+  font-family: 'Cinzel', serif; font-weight: 700; font-size: clamp(1.7rem, 4.5vw, 2.4rem);
+  line-height: 1.25; color: var(--parchment); margin-bottom: 14px;
+}
+.meta { color: var(--muted); font-size: 0.85rem; letter-spacing: 0.04em; margin-bottom: 8px; }
+.rule {
+  height: 1px; margin: 26px 0 40px;
+  background: linear-gradient(90deg, transparent, var(--ember), transparent);
+  opacity: 0.55; border: 0;
+}
+h2 {
+  font-family: 'Cinzel', serif; font-size: 1.15rem; font-weight: 600;
+  color: var(--gold); margin: 44px 0 12px;
+}
+p { margin-bottom: 18px; font-size: 0.98rem; }
+code.inline {
+  font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.86em;
+  background: rgba(255, 138, 61, 0.1); color: var(--gold);
+  padding: 2px 6px; border-radius: 4px;
+}
+.figure { margin: 26px 0; }
+.figcap {
+  font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.74rem;
+  color: var(--muted); letter-spacing: 0.05em; margin-bottom: 6px; padding-left: 14px;
+}
+pre {
+  background: var(--code-bg); border: 1px solid rgba(232, 185, 106, 0.14);
+  border-left: 2px solid var(--ember); border-radius: 6px;
+  padding: 18px 20px; overflow-x: auto;
+}
+pre code {
+  font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.83rem;
+  line-height: 1.7; color: var(--code-text); white-space: pre;
+}
+.scroll-nav {
+  display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  margin-top: 72px; padding-top: 28px; border-top: 1px solid rgba(232, 185, 106, 0.15);
+}
+.scroll-nav a {
+  font-family: 'Cinzel', serif; font-size: 0.85rem; color: var(--gold);
+  text-decoration: none; max-width: 46%;
+}
+.scroll-nav a:hover { color: var(--ember); }
+.scroll-nav .dir {
+  display: block; font-size: 0.68rem; letter-spacing: 0.25em;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
+}
+.scroll-nav .next { text-align: right; margin-left: auto; }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="topnav"><a href="index.html#scrolls">&larr; Back to the Grimoire</a></nav>
+  <header>
+    <span class="scroll-tag">Scroll III</span>
+    <h1>Laravel View Composers: Sharing Data Across Blade Views Efficiently</h1>
+    <p class="meta">Aug 2023 &middot; 3 min read</p>
+    <hr class="rule">
+  </header>
+  <article>
+<p>Some data belongs to the layout, not to one page: the navigation categories, the cart count, the logged in user's name. Passing that data from every controller action is boring and easy to forget. View Composers solve this by attaching data to a view every time it renders, no matter which controller sent it.</p><h2>A quick closure composer</h2><div class="figure"><p class="figcap">app/Providers/AppServiceProvider.php</p><pre><code>&lt;?php
+
+namespace App\Providers;
+
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    public function boot(): void
+    {
+        View::composer('layouts.app', function ($view) {
+            $view-&gt;with('cartCount', auth()-&gt;user()?-&gt;cartItems()-&gt;count() ?? 0);
+        });
+    }
+}</code></pre></div><p>Now <code class="inline">layouts.app</code> always has a <code class="inline">$cartCount</code> variable, and no controller had to pass it.</p><h2>A class composer for bigger data</h2><div class="figure"><p class="figcap">app/Http/View/Composers/NavigationComposer.php</p><pre><code>&lt;?php
+
+namespace App\Http\View\Composers;
+
+use App\Models\Category;
+use Illuminate\View\View;
+
+class NavigationComposer
+{
+    public function compose(View $view): void
+    {
+        $view-&gt;with('categories', Category::orderBy('name')-&gt;get());
+    }
+}</code></pre></div><div class="figure"><p class="figcap">app/Providers/AppServiceProvider.php (boot method)</p><pre><code>use App\Http\View\Composers\NavigationComposer;
+use Illuminate\Support\Facades\View;
+
+public function boot(): void
+{
+    View::composer('layouts.*', NavigationComposer::class);
+}</code></pre></div><p>The wildcard <code class="inline">layouts.*</code> means every view inside the layouts folder receives the categories. In Blade you just loop over them:</p><div class="figure"><p class="figcap">resources/views/layouts/app.blade.php</p><pre><code>&lt;nav&gt;
+    @foreach ($categories as $category)
+        &lt;a href="{{ url('/categories/' . $category-&gt;slug) }}"&gt;
+            {{ $category-&gt;name }}
+        &lt;/a&gt;
+    @endforeach
+&lt;/nav&gt;</code></pre></div><h2>Why it helps</h2><p>Controllers stop repeating the same queries, and the layout data is always there even for pages you forgot about. If the query is heavy, wrap it in <code class="inline">Cache::remember</code> inside the composer so it does not run on every request. Use composers for layout level data; keep page specific data in the controller or a ViewModel.</p>
+  </article>
+  <nav class="scroll-nav">
+    <a class="prev" href="scroll-restful-api.html"><span class="dir">Newer scroll</span>Restful API (Dynamic) in Laravel</a>
+
+  </nav>
+</div>
+</body>
+</html>

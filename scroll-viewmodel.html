@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laravel ViewModel: A Smarter Way to Handle View Data | Eslam Abass</title>
+<meta name="description" content="Using ViewModels in Laravel to structure and deliver view related data, with practical examples.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ember: #ff8a3d;
+  --gold: #e8b96a;
+  --parchment: #ece0c8;
+  --muted: #a3937c;
+  --code-bg: #0d0906;
+  --code-text: #d9cdb2;
+  --comment: #8f9c77;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: #080604;
+  background-image: radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255, 138, 61, 0.05), transparent 60%);
+  color: var(--parchment);
+  font-family: 'Inter', system-ui, sans-serif;
+  line-height: 1.75;
+  min-height: 100vh;
+}
+::selection { background: rgba(255, 138, 61, 0.35); color: #fff; }
+.page { max-width: 720px; margin: 0 auto; padding: 48px 24px 96px; }
+.topnav { margin-bottom: 56px; }
+.topnav a {
+  font-family: 'Cinzel', serif; font-size: 0.82rem; letter-spacing: 0.12em;
+  color: var(--gold); text-decoration: none; text-transform: uppercase;
+}
+.topnav a:hover { color: var(--ember); }
+.scroll-tag {
+  font-family: 'Cinzel', serif; font-size: 0.78rem; letter-spacing: 0.3em;
+  text-transform: uppercase; color: var(--ember); display: block; margin-bottom: 14px;
+}
+h1 {
+  font-family: 'Cinzel', serif; font-weight: 700; font-size: clamp(1.7rem, 4.5vw, 2.4rem);
+  line-height: 1.25; color: var(--parchment); margin-bottom: 14px;
+}
+.meta { color: var(--muted); font-size: 0.85rem; letter-spacing: 0.04em; margin-bottom: 8px; }
+.rule {
+  height: 1px; margin: 26px 0 40px;
+  background: linear-gradient(90deg, transparent, var(--ember), transparent);
+  opacity: 0.55; border: 0;
+}
+h2 {
+  font-family: 'Cinzel', serif; font-size: 1.15rem; font-weight: 600;
+  color: var(--gold); margin: 44px 0 12px;
+}
+p { margin-bottom: 18px; font-size: 0.98rem; }
+code.inline {
+  font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.86em;
+  background: rgba(255, 138, 61, 0.1); color: var(--gold);
+  padding: 2px 6px; border-radius: 4px;
+}
+.figure { margin: 26px 0; }
+.figcap {
+  font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.74rem;
+  color: var(--muted); letter-spacing: 0.05em; margin-bottom: 6px; padding-left: 14px;
+}
+pre {
+  background: var(--code-bg); border: 1px solid rgba(232, 185, 106, 0.14);
+  border-left: 2px solid var(--ember); border-radius: 6px;
+  padding: 18px 20px; overflow-x: auto;
+}
+pre code {
+  font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.83rem;
+  line-height: 1.7; color: var(--code-text); white-space: pre;
+}
+.scroll-nav {
+  display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  margin-top: 72px; padding-top: 28px; border-top: 1px solid rgba(232, 185, 106, 0.15);
+}
+.scroll-nav a {
+  font-family: 'Cinzel', serif; font-size: 0.85rem; color: var(--gold);
+  text-decoration: none; max-width: 46%;
+}
+.scroll-nav a:hover { color: var(--ember); }
+.scroll-nav .dir {
+  display: block; font-size: 0.68rem; letter-spacing: 0.25em;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
+}
+.scroll-nav .next { text-align: right; margin-left: auto; }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="topnav"><a href="index.html#scrolls">&larr; Back to the Grimoire</a></nav>
+  <header>
+    <span class="scroll-tag">Scroll I</span>
+    <h1>Laravel ViewModel: A Smarter Way to Handle View Data</h1>
+    <p class="meta">Sep 2024 &middot; 4 min read</p>
+    <hr class="rule">
+  </header>
+  <article>
+<p>A controller action often ends up gathering data from three or four places just to render one page. The view gets a long list of variables, the controller gets fat, and the same query logic starts to repeat in other actions. A ViewModel fixes this by moving all of that preparation into one small class.</p><p>A ViewModel is a plain PHP class with one job: take what the page needs, shape it, and hand it to the view. Nothing more.</p><h2>The ViewModel class</h2><div class="figure"><p class="figcap">app/ViewModels/DashboardViewModel.php</p><pre><code>&lt;?php
+
+namespace App\ViewModels;
+
+use App\Models\Order;
+use App\Models\User;
+
+class DashboardViewModel
+{
+    public function __construct(private User $user) {}
+
+    public function toArray(): array
+    {
+        return [
+            'name'        =&gt; $this-&gt;user-&gt;name,
+            'ordersCount' =&gt; Order::where('user_id', $this-&gt;user-&gt;id)-&gt;count(),
+            'lastOrder'   =&gt; Order::where('user_id', $this-&gt;user-&gt;id)
+                -&gt;latest()
+                -&gt;first(),
+        ];
+    }
+}</code></pre></div><h2>The controller stays thin</h2><div class="figure"><p class="figcap">app/Http/Controllers/DashboardController.php</p><pre><code>&lt;?php
+
+namespace App\Http\Controllers;
+
+use App\ViewModels\DashboardViewModel;
+
+class DashboardController extends Controller
+{
+    public function __invoke()
+    {
+        $vm = new DashboardViewModel(auth()-&gt;user());
+
+        return view('dashboard', $vm-&gt;toArray());
+    }
+}</code></pre></div><p>In Blade you simply use the keys the ViewModel returned, like <code class="inline">{{ $ordersCount }}</code> or <code class="inline">{{ $lastOrder->total }}</code>.</p><h2>Why it helps</h2><p>The controller only decides <em>which</em> page to show. The ViewModel decides <em>what</em> the page shows. That class is easy to unit test, easy to reuse in another controller or an API endpoint, and your Blade templates stay free of query logic. Next time a view needs data from several sources, give it its own ViewModel instead of growing the controller.</p>
+  </article>
+  <nav class="scroll-nav">
+
+    <a class="next" href="scroll-restful-api.html"><span class="dir">Older scroll</span>Restful API (Dynamic) in Laravel</a>
+  </nav>
+</div>
+</body>
+</html>
