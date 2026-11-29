@@ -10,34 +10,34 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root {
-  --ember: #ff8a3d;
-  --gold: #e8b96a;
+  --spectral: #2dd4bf;
+  --gold: #d9b45c;
   --parchment: #ece0c8;
-  --muted: #a3937c;
-  --code-bg: #0d0906;
-  --code-text: #d9cdb2;
-  --comment: #8f9c77;
+  --muted: #9a94a8;
+  --code-bg: #0b0a14;
+  --code-text: #cfc9e2;
+  --comment: #8a8577;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {
-  background: #0a0710;
-  background-image: radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255, 138, 61, 0.05), transparent 60%);
+  background: #08060e;
+  background-image: radial-gradient(ellipse 90% 60% at 50% 0%, rgba(139, 92, 246, 0.06), transparent 60%);
   color: var(--parchment);
   font-family: 'Inter', system-ui, sans-serif;
   line-height: 1.75;
   min-height: 100vh;
 }
-::selection { background: rgba(255, 138, 61, 0.35); color: #fff; }
+::selection { background: rgba(45, 212, 191, 0.35); color: #fff; }
 .page { max-width: 720px; margin: 0 auto; padding: 48px 24px 96px; }
 .topnav { margin-bottom: 56px; }
 .topnav a {
   font-family: 'Cinzel', serif; font-size: 0.82rem; letter-spacing: 0.12em;
   color: var(--gold); text-decoration: none; text-transform: uppercase;
 }
-.topnav a:hover { color: var(--ember); }
+.topnav a:hover { color: var(--spectral); }
 .scroll-tag {
   font-family: 'Cinzel', serif; font-size: 0.78rem; letter-spacing: 0.3em;
-  text-transform: uppercase; color: var(--ember); display: block; margin-bottom: 14px;
+  text-transform: uppercase; color: var(--spectral); display: block; margin-bottom: 14px;
 }
 h1 {
   font-family: 'Cinzel', serif; font-weight: 700; font-size: clamp(1.7rem, 4.5vw, 2.4rem);
@@ -46,7 +46,7 @@ h1 {
 .meta { color: var(--muted); font-size: 0.85rem; letter-spacing: 0.04em; margin-bottom: 8px; }
 .rule {
   height: 1px; margin: 26px 0 40px;
-  background: linear-gradient(90deg, transparent, var(--ember), #8b5cf6, transparent);
+  background: linear-gradient(90deg, transparent, var(--spectral), transparent);
   opacity: 0.55; border: 0;
 }
 h2 {
@@ -56,7 +56,7 @@ h2 {
 p { margin-bottom: 18px; font-size: 0.98rem; }
 code.inline {
   font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.86em;
-  background: rgba(255, 138, 61, 0.1); color: var(--gold);
+  background: rgba(45, 212, 191, 0.1); color: var(--gold);
   padding: 2px 6px; border-radius: 4px;
 }
 .figure { margin: 26px 0; }
@@ -65,8 +65,8 @@ code.inline {
   color: var(--muted); letter-spacing: 0.05em; margin-bottom: 6px; padding-left: 14px;
 }
 pre {
-  background: var(--code-bg); border: 1px solid rgba(232, 185, 106, 0.14);
-  border-left: 2px solid var(--ember); border-radius: 6px;
+  background: var(--code-bg); border: 1px solid rgba(217, 180, 92, 0.16);
+  border-left: 2px solid var(--spectral); border-radius: 6px;
   padding: 18px 20px; overflow-x: auto;
 }
 pre code {
@@ -74,21 +74,21 @@ pre code {
   line-height: 1.7; color: var(--code-text); white-space: pre;
 }
 .k { color: #a78bfa; }
-.s { color: #a9ba8d; }
+.s { color: #7dd3a8; }
 .c { color: #8a8577; font-style: italic; }
-.v { color: #ff9a5c; }
+.v { color: #e8c26e; }
 .n { color: #89b4fa; }
 .f { color: #7fb4ff; }
-.d { color: #ff8a3d; font-weight: 600; }
+.d { color: #2dd4bf; font-weight: 600; }
 .scroll-nav {
   display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-  margin-top: 72px; padding-top: 28px; border-top: 1px solid rgba(232, 185, 106, 0.15);
+  margin-top: 72px; padding-top: 28px; border-top: 1px solid rgba(217, 180, 92, 0.16);
 }
 .scroll-nav a {
   font-family: 'Cinzel', serif; font-size: 0.85rem; color: var(--gold);
   text-decoration: none; max-width: 46%;
 }
-.scroll-nav a:hover { color: var(--ember); }
+.scroll-nav a:hover { color: var(--spectral); }
 .scroll-nav .dir {
   display: block; font-size: 0.68rem; letter-spacing: 0.25em;
   text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
