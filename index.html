@@ -80,6 +80,61 @@ nav .wrap { display: flex; align-items: center; justify-content: space-between; 
 
 /* ---------- Hero ---------- */
 .hero { padding: 168px 0 96px; position: relative; overflow: hidden; }
+.hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: center; }
+@media (max-width: 960px) { .hero-grid { grid-template-columns: 1fr; } }
+
+/* Hero visual: layered code card */
+.visual { position: relative; min-height: 420px; }
+@media (max-width: 960px) { .visual { min-height: 0; margin-top: 24px; } }
+.code-card {
+  position: relative; z-index: 2; background: #14121f; border-radius: 12px;
+  box-shadow: 0 30px 70px rgba(27, 23, 18, 0.22), 0 4px 14px rgba(27, 23, 18, 0.1);
+  overflow: hidden; transform: rotate(-1.6deg); max-width: 440px; margin-left: auto;
+  animation: floaty 7s ease-in-out infinite;
+}
+@keyframes floaty { 0%,100% { transform: rotate(-1.6deg) translateY(0); } 50% { transform: rotate(-1.6deg) translateY(-9px); } }
+.code-bar { display: flex; align-items: center; gap: 7px; padding: 13px 16px; border-bottom: 1px solid #262238; }
+.code-bar i { width: 10px; height: 10px; border-radius: 50%; }
+.code-bar i:nth-child(1) { background: #5b5470; }
+.code-bar i:nth-child(2) { background: #5b5470; }
+.code-bar i:nth-child(3) { background: #5b5470; }
+.code-bar span { font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; color: #8a85a0; margin-left: 8px; letter-spacing: 0.04em; }
+.code-card pre { padding: 20px 22px; margin: 0; overflow-x: auto; }
+.code-card code {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; line-height: 1.75;
+  color: #cfc9e2; white-space: pre;
+}
+.k { color: #a78bfa; } .s { color: #7dd3a8; } .c { color: #8a8577; font-style: italic; }
+.v { color: #e8c26e; } .n { color: #89b4fa; } .f { color: #7fb4ff; } .d { color: #2dd4bf; font-weight: 600; }
+.code-foot {
+  display: flex; align-items: center; gap: 8px; padding: 11px 16px;
+  border-top: 1px solid #262238; font-family: 'JetBrains Mono', monospace;
+  font-size: 0.64rem; color: #8a85a0; letter-spacing: 0.03em;
+}
+.code-foot i { width: 7px; height: 7px; border-radius: 50%; background: #2dd4bf; }
+.float-chip {
+  position: absolute; z-index: 3; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem;
+  background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px;
+  box-shadow: 0 10px 26px rgba(27, 23, 18, 0.12); letter-spacing: 0.03em;
+}
+.float-chip.fc1 { top: 26px; right: -8px; animation: floaty 7s ease-in-out 0.8s infinite; }
+.float-chip.fc2 { bottom: 64px; left: -6px; animation: floaty 7s ease-in-out 1.6s infinite; }
+.float-chip.fc3 { bottom: -4px; right: 60px; animation: floaty 7s ease-in-out 2.4s infinite; }
+.float-chip b { color: var(--accent); font-weight: 500; }
+.float-badge {
+  position: absolute; z-index: 3; top: -22px; left: 6px; background: var(--accent); color: #fff;
+  border-radius: 10px; padding: 12px 18px; box-shadow: 0 14px 30px rgba(87, 71, 208, 0.35);
+  animation: floaty 7s ease-in-out 0.4s infinite;
+}
+.float-badge b { font-family: 'Fraunces', serif; font-size: 1.25rem; font-weight: 600; display: block; line-height: 1.1; }
+.float-badge span { font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.85; }
+@media (max-width: 960px) {
+  .code-card { margin: 44px 0 0; max-width: 100%; }
+  .float-chip.fc2 { left: 0; } .float-chip.fc1 { right: 0; } .float-chip.fc3 { right: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .code-card, .float-chip, .float-badge { animation: none; }
+}
 .hero::before {
   content: ''; position: absolute; top: -260px; right: -180px; width: 640px; height: 640px;
   background: radial-gradient(circle, var(--accent-soft), transparent 62%); pointer-events: none;
@@ -218,6 +273,20 @@ section { padding: 110px 0; border-top: 1px solid var(--line); position: relativ
 .j-item p { color: var(--muted); font-size: 0.93rem; max-width: 560px; }
 @media (max-width: 700px) { .j-item { grid-template-columns: 1fr; gap: 8px; padding-left: 22px; } }
 
+/* ---------- Journey rail ---------- */
+.journey-grid { display: grid; grid-template-columns: 1fr 320px; gap: 64px; align-items: start; }
+@media (max-width: 960px) { .journey-grid { grid-template-columns: 1fr; gap: 44px; } }
+.rail { position: sticky; top: 100px; display: flex; flex-direction: column; gap: 16px; }
+@media (max-width: 960px) { .rail { position: static; } }
+.rail-card { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 24px 22px; }
+.rail-card h4 { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; font-weight: 500; }
+.rail-card ul { list-style: none; }
+.rail-card li { font-size: 0.9rem; color: var(--muted); padding: 9px 0 9px 20px; position: relative; border-bottom: 1px solid var(--line); }
+.rail-card li:last-child { border-bottom: none; }
+.rail-card li::before { content: '→'; position: absolute; left: 0; color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; }
+.rail-card .rc-note { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--muted); line-height: 1.9; }
+.rail-card .rc-note b { color: var(--ink); font-weight: 500; }
+
 /* ---------- Contact ---------- */
 .contact-lead { font-family: 'Fraunces', serif; font-weight: 500; font-size: clamp(1.5rem, 3.4vw, 2.3rem); max-width: 640px; line-height: 1.3; margin-bottom: 26px; }
 .big-mail {
@@ -277,7 +346,8 @@ footer p { color: var(--muted); font-size: 0.83rem; }
 
 <main>
 <header class="hero">
-  <div class="wrap">
+  <div class="wrap hero-grid">
+   <div>
     <span class="status rv"><i></i>Available for new projects</span>
     <h1 class="rv">Eslam Abass</h1>
     <p class="ar rv">إسلام عباس</p>
@@ -297,6 +367,28 @@ footer p { color: var(--muted); font-size: 0.83rem; }
       <span><b>EXP</b>4+ years</span>
       <span><b>MODE</b>Remote friendly</span>
     </div>
+   </div>
+   <div class="visual rv" aria-hidden="true">
+    <div class="float-badge"><b>4+</b><span>years shipping</span></div>
+    <div class="code-card">
+      <div class="code-bar"><i></i><i></i><i></i><span>app/Services/ExamEngine.php</span></div>
+      <pre><code><span class="k">&lt;?php</span>
+
+<span class="k">class</span> <span class="d">ExamEngine</span>
+{
+    <span class="k">public function</span> <span class="f">grade</span>(<span class="d">Attempt</span> <span class="v">$attempt</span>): <span class="d">Result</span>
+    {
+        <span class="k">return</span> <span class="v">$attempt</span>-&gt;<span class="f">answers</span>()
+            -&gt;<span class="f">map</span>(<span class="k">fn</span> (<span class="v">$a</span>) =&gt; <span class="v">$a</span>-&gt;<span class="f">score</span>())
+            -&gt;<span class="f">pipeInto</span>(<span class="d">Result</span>::<span class="k">class</span>);
+    }
+}</code></pre>
+      <div class="code-foot"><i></i>exam-engine &nbsp;·&nbsp; app/Services</div>
+    </div>
+    <span class="float-chip fc1"><b>Now:</b> Elkheta</span>
+    <span class="float-chip fc2">Laravel <b>·</b> Vue.js</span>
+    <span class="float-chip fc3"><b>3</b> countries served</span>
+   </div>
   </div>
 </header>
 
@@ -482,6 +574,8 @@ footer p { color: var(--muted); font-size: 0.83rem; }
   <div class="wrap">
     <div class="sec-head rv"><span class="sec-num">05</span><h2>Journey</h2></div>
     <p class="sec-sub rv">From freelance gigs in Suez to teams across the Gulf. Still climbing.</p>
+    <div class="journey-grid">
+    <div>
     <div class="j-item rv">
       <span class="j-date">Jan 2024, present<span class="now">current</span></span>
       <div>
@@ -513,6 +607,23 @@ footer p { color: var(--muted); font-size: 0.83rem; }
         <div class="j-loc">Full Stack Developer, Suez, Egypt</div>
         <p>First client work: Granit, Topart and other small business sites and APIs. Where the grind started.</p>
       </div>
+    </div>
+    </div>
+    <div class="rail rv">
+      <div class="rail-card">
+        <h4>Current focus</h4>
+        <ul>
+          <li>Real-time system architectures</li>
+          <li>AI integrations in web apps</li>
+          <li>Multi-tenant SaaS platforms</li>
+          <li>Modern testing strategies</li>
+        </ul>
+      </div>
+      <div class="rail-card">
+        <h4>Working across</h4>
+        <p class="rc-note"><b>Egypt</b> · home base, Suez<br><b>Saudi Arabia</b> · telecom tooling<br><b>Kuwait</b> · web platforms</p>
+      </div>
+    </div>
     </div>
   </div>
 </section>
