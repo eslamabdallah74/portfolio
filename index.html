@@ -1283,12 +1283,12 @@ function buildScene(tier) {
   scene.add(stars);
 
   /* Slow-drifting mist wreaths around the guardian */
-  const mistCount = tier === 'low' ? 10 : tier === 'medium' ? 20 : 30;
+  const mistCount = tier === 'low' ? 6 : tier === 'medium' ? 16 : 28;
   for (let i = 0; i < mistCount; i++) {
     const mm = new THREE.SpriteMaterial({ map: dotTex, color: 0x6b4d8f, transparent: true, opacity: 0, depthWrite: false });
     const sp = new THREE.Sprite(mm);
     const r = 2.4 + Math.random() * 3.6, a = Math.random() * Math.PI * 2;
-    const wsc = 2.4 + Math.random() * 3.4;
+    const wsc = tier === 'low' ? 2.0 + Math.random() * 1.8 : 2.4 + Math.random() * 3.4;
     sp.scale.set(wsc, wsc * 0.55, 1);
     sp.userData = { a, r, sp: 0.02 + Math.random() * 0.05, y0: -1.7 + Math.random() * 2.4, w: Math.random() * 6.28, o: 0.05 + Math.random() * 0.075 };
     mistSprites.push(sp);
