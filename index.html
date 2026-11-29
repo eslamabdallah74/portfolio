@@ -61,8 +61,9 @@ body { background: #0a0710; color: var(--parchment); font-family: 'Inter', syste
 }
 .hero-title {
   font-family: 'Cinzel', serif;
-  font-size: clamp(2.4rem, 7.6vw, 5.6rem);
+  font-size: clamp(2rem, 11vw, 5.2rem);
   font-weight: 700; line-height: 1.02; letter-spacing: 0.02em;
+  white-space: nowrap;
   color: var(--parchment);
   text-shadow:
     0 0 34px rgba(255, 138, 61, 0.35),
@@ -96,7 +97,7 @@ body { background: #0a0710; color: var(--parchment); font-family: 'Inter', syste
   font-size: clamp(0.95rem, 2.1vw, 1.4rem); color: var(--gold); letter-spacing: 0.14em;
 }
 .hero-stack { margin-top: 1vh; color: var(--muted); font-size: clamp(0.72rem, 1.5vw, 0.88rem); letter-spacing: 0.3em; text-transform: uppercase; }
-.hero-ui > *:not(.hero-name) { opacity: 0; }
+/* Hero sub-elements are zeroed from JS (no-JS visitors still see everything) */
 
 .hud {
   position: fixed; z-index: 10; color: var(--muted);
@@ -301,7 +302,9 @@ body { background: #0a0710; color: var(--parchment); font-family: 'Inter', syste
 .j-loc { color: var(--gold); font-size: 0.82rem; margin-bottom: 8px; }
 .j-item p:last-child { color: var(--muted); font-size: 0.9rem; max-width: 640px; }
 
-.contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; max-width: 1080px; margin: 40px auto 30px; }
+.contact-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; max-width: 1180px; margin: 40px auto 30px; }
+@media (max-width: 1080px) { .contact-grid { grid-template-columns: repeat(2, 1fr); max-width: 640px; } }
+@media (max-width: 540px) { .contact-grid { grid-template-columns: 1fr; max-width: 380px; } }
 .contact-card {
   position: relative; overflow: hidden;
   background: linear-gradient(160deg, rgba(26, 16, 26, 0.92), rgba(12, 8, 14, 0.94));
@@ -325,6 +328,11 @@ body { background: #0a0710; color: var(--parchment); font-family: 'Inter', syste
 .contact-card .c-label { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.2em; }
 .contact-card .c-value { color: var(--parchment); font-weight: 500; font-size: 0.9rem; }
 .contact-card .c-hint { color: var(--muted); font-size: 0.76rem; margin-top: 2px; }
+.c-sigil svg { width: 26px; height: 26px; display: block; }
+.c-actions { margin-top: auto; padding-top: 16px; }
+.c-actions .c-copy { text-decoration: none; display: inline-block; }
+.c-mail { text-decoration: none; }
+.c-mail:hover { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
 .center { text-align: center; }
 .center .ch-rule { margin-left: auto; margin-right: auto; }
 
@@ -429,7 +437,6 @@ body { background: #0a0710; color: var(--parchment); font-family: 'Inter', syste
   transition: box-shadow 0.25s, transform 0.25s;
 }
 .contact-card:hover .c-sigil { box-shadow: 0 0 20px rgba(255, 138, 61, 0.5); transform: scale(1.07); }
-.c-main { text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 5px; }
 .c-copy {
   margin-top: 14px; cursor: pointer; position: relative; z-index: 1;
   background: transparent; border: 1px solid rgba(232, 185, 106, 0.32); color: var(--gold);
@@ -499,7 +506,7 @@ body { background: #0a0710; color: var(--parchment); font-family: 'Inter', syste
 <div class="hero-ui" id="heroUi">
   <p class="hero-kicker" data-appear="0.7">Suez, Egypt</p>
   <div class="hero-name" id="heroName">
-    <h1 class="hero-title">ESLAM<br>ABASS</h1>
+    <h1 class="hero-title">ESLAM ABASS</h1>
     <p class="hero-ar" lang="ar" dir="rtl">إسلام عباس</p>
   </div>
   <div class="hero-rule" data-appear="0.55"></div>
@@ -799,32 +806,33 @@ body { background: #0a0710; color: var(--parchment); font-family: 'Inter', syste
   </div>
   <div class="contact-grid">
     <div class="contact-card rv">
-      <a class="c-main" href="mailto:beromara128@gmail.com">
-        <span class="c-sigil">✉</span>
-        <span class="c-label">Email</span>
-        <span class="c-value">beromara128@gmail.com</span>
-        <span class="c-hint">Opens your mail app</span>
-      </a>
-      <button class="c-copy" id="copyEmail" type="button">Copy address</button>
+      <span class="c-sigil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+      <span class="c-label">Email</span>
+      <a class="c-value c-mail" href="mailto:beromara128@gmail.com">beromara128@gmail.com</a>
+      <span class="c-hint">Opens your mail app</span>
+      <span class="c-actions"><button class="c-copy" id="copyEmail" type="button">Copy address</button></span>
     </div>
-    <a class="contact-card rv" href="https://wa.me/201026236633" target="_blank" rel="noopener">
-      <span class="c-sigil">✆</span>
+    <div class="contact-card rv">
+      <span class="c-sigil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
       <span class="c-label">WhatsApp</span>
       <span class="c-value">+20 102 623 6633</span>
       <span class="c-hint">Chat opens in WhatsApp</span>
-    </a>
-    <a class="contact-card rv" href="https://github.com/eslamabdallah74" target="_blank" rel="noopener">
-      <span class="c-sigil">⬡</span>
+      <span class="c-actions"><a class="c-copy" href="https://wa.me/201026236633" target="_blank" rel="noopener">Open WhatsApp</a></span>
+    </div>
+    <div class="contact-card rv">
+      <span class="c-sigil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></span>
       <span class="c-label">GitHub</span>
       <span class="c-value">eslamabdallah74</span>
       <span class="c-hint">Code and side quests</span>
-    </a>
-    <a class="contact-card rv" href="https://people.bayt.com/eslam-abdallah-93454901" target="_blank" rel="noopener">
-      <span class="c-sigil">◆</span>
+      <span class="c-actions"><a class="c-copy" href="https://github.com/eslamabdallah74" target="_blank" rel="noopener">Open GitHub</a></span>
+    </div>
+    <div class="contact-card rv">
+      <span class="c-sigil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span>
       <span class="c-label">Bayt Profile</span>
       <span class="c-value">eslam-abdallah</span>
       <span class="c-hint">Professional profile</span>
-    </a>
+      <span class="c-actions"><a class="c-copy" href="https://people.bayt.com/eslam-abdallah-93454901" target="_blank" rel="noopener">Open profile</a></span>
+    </div>
   </div>
 </section>
 </main>
@@ -1022,7 +1030,7 @@ function sculptHead(geo) {
 }
 
 /* Scene objects, rebuilt when the tier changes */
-let creature, headMesh, eyeL, eyeR, pupilL, pupilR, glowL, glowR, ring1, ring2, embers, shards = [];
+let creature, headMesh, eyeL, eyeR, pupilL, pupilR, glowL, glowR, ring1, ring2, embers, stars, starUniforms, shards = [];
 let eyeMat, pupilMat, glowMatL, glowMatR;
 function buildScene(tier) {
   const cfg = TIERS[tier];
@@ -1030,7 +1038,7 @@ function buildScene(tier) {
     scene.remove(creature);
     creature.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
   }
-  for (const o of [ring1, ring2, embers, ...shards]) {
+  for (const o of [ring1, ring2, embers, stars, ...shards]) {
     if (o) { scene.remove(o); o.geometry.dispose(); o.material.dispose(); }
   }
   shards = [];
@@ -1112,6 +1120,69 @@ function buildScene(tier) {
   emberGeo.userData.seed = emberSeed;
   embers = new THREE.Points(emberGeo, new THREE.PointsMaterial({ color: 0xffa050, size: 0.11, map: dotTex, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending }));
   scene.add(embers);
+
+  /* Twinkling, slowly drifting stars so the background never sits still */
+  const starCount = tier === 'low' ? 180 : tier === 'medium' ? 360 : 520;
+  const starPos = new Float32Array(starCount * 3);
+  const starPhase = new Float32Array(starCount);
+  const starSpeed = new Float32Array(starCount);
+  const starSize = new Float32Array(starCount);
+  const starTint = new Float32Array(starCount);
+  for (let i = 0; i < starCount; i++) {
+    starPos[i * 3] = (Math.random() - 0.5) * 56;
+    starPos[i * 3 + 1] = (Math.random() - 0.5) * 36;
+    starPos[i * 3 + 2] = -3 - Math.random() * 30;
+    starPhase[i] = Math.random() * Math.PI * 2;
+    starSpeed[i] = 0.6 + Math.random() * 1.6;
+    starSize[i] = 0.5 + Math.random() * 1.5;
+    starTint[i] = Math.random();
+  }
+  const starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+  starGeo.setAttribute('aPhase', new THREE.BufferAttribute(starPhase, 1));
+  starGeo.setAttribute('aSpeed', new THREE.BufferAttribute(starSpeed, 1));
+  starGeo.setAttribute('aSize', new THREE.BufferAttribute(starSize, 1));
+  starGeo.setAttribute('aTint', new THREE.BufferAttribute(starTint, 1));
+  starUniforms = { uTime: { value: 0 } };
+  const starMat = new THREE.ShaderMaterial({
+    uniforms: starUniforms,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    vertexShader: `
+      uniform float uTime;
+      attribute float aPhase;
+      attribute float aSpeed;
+      attribute float aSize;
+      attribute float aTint;
+      varying float vTw;
+      varying float vTint;
+      void main() {
+        vec3 pos = position;
+        pos.y = mod(pos.y + uTime * 0.11 * aSpeed + 18.0, 36.0) - 18.0;
+        pos.x += sin(uTime * 0.05 * aSpeed + aPhase) * 1.4;
+        vTw = 0.25 + 0.75 * (0.5 + 0.5 * sin(uTime * (0.9 + aSpeed) + aPhase * 7.0));
+        vTint = aTint;
+        vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+        gl_PointSize = aSize * (120.0 / -mv.z);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      varying float vTw;
+      varying float vTint;
+      void main() {
+        vec2 uv = gl_PointCoord - 0.5;
+        float d = length(uv);
+        if (d > 0.5) discard;
+        float soft = 1.0 - smoothstep(0.12, 0.5, d);
+        vec3 warm = vec3(1.0, 0.82, 0.55);
+        vec3 cool = vec3(0.72, 0.62, 1.0);
+        vec3 col = mix(warm, cool, step(0.72, vTint));
+        gl_FragColor = vec4(col, soft * vTw);
+      }`,
+  });
+  stars = new THREE.Points(starGeo, starMat);
+  scene.add(stars);
 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, cfg.pixelRatio));
   document.querySelector('.grain').style.display = cfg.grain ? '' : 'none';
@@ -1291,15 +1362,16 @@ function frame() {
   camera.position.y += (-mouse.y * 0.7 - camera.position.y) * 0.05;
   camera.lookAt(0, 0, 0);
 
+  if (starUniforms) starUniforms.uTime.value = T;
   blobUniforms.uTime.value = T;
   blobUniforms.uMouse.value.lerp(mouse, 0.06);
   blobUniforms.uDisperse.value = easeInOut(Math.max(p - 0.35, 0) / 0.65) * 1.6;
 
   /* The guardian: cursor tracking + idle look-around + breathing + blinks, moving from frame one */
-  const idleY = Math.sin(T * 0.45) * 0.3 + Math.sin(T * 0.21 + 1.7) * 0.12;
-  const idleX = Math.sin(T * 0.33 + 0.6) * 0.1 + Math.sin(T * 0.9) * 0.02;
-  const lookTgtY = Math.max(-0.7, Math.min(0.7, mouse.x * 0.55 + idleY * 0.55));
-  const lookTgtX = Math.max(-0.4, Math.min(0.4, -mouse.y * 0.35 + idleX + 0.14)); // face tilted slightly up toward the visitor
+  const idleY = Math.sin(T * 0.45) * 0.5 + Math.sin(T * 0.21 + 1.7) * 0.2;
+  const idleX = Math.sin(T * 0.33 + 0.6) * 0.16 + Math.sin(T * 0.9) * 0.04;
+  const lookTgtY = Math.max(-0.75, Math.min(0.75, mouse.x * 0.55 + idleY * 0.55));
+  const lookTgtX = Math.max(-0.45, Math.min(0.85, mouse.y * 0.35 + idleX + 0.14 + p * 0.5)); // mouse down / scrolling down = look down
   creature.rotation.y += (lookTgtY - creature.rotation.y) * 0.06;
   creature.rotation.x += (lookTgtX - creature.rotation.x) * 0.06;
   const pupX = Math.max(-0.1, Math.min(0.1, mouse.x * 0.09 + idleY * 0.06));
@@ -1307,18 +1379,19 @@ function frame() {
   pupilL.position.x = pupX; pupilR.position.x = pupX;
   pupilL.position.y = pupY; pupilR.position.y = pupY;
   const breath = Math.sin(T * 1.25);
-  creature.scale.setScalar(0.58 * Math.min(portraitBoost, 1.4) * (1 + breath * 0.025));
+  creature.scale.setScalar(0.58 * Math.min(portraitBoost, 1.4) * (1 + breath * 0.045));
   const ringScale = Math.min(portraitBoost, 1.4);
   ring1.scale.setScalar(ringScale); ring2.scale.setScalar(ringScale);
-  blobUniforms.uAmp.value = 0.34 + breath * 0.06;
+  blobUniforms.uAmp.value = 0.38 + breath * 0.09;
   if (T > nextBlink) { blinkStart = T; nextBlink = T + 2.8 + Math.random() * 3.5; }
   const blinkPh = (T - blinkStart) / 0.16;
   const blinkS = blinkPh < 1 ? 1 - Math.sin(Math.min(blinkPh, 1) * Math.PI) * 0.85 : 1;
   eyeL.children[0].scale.y = 0.72 * blinkS;
   eyeR.children[0].scale.y = 0.72 * blinkS;
   const eyeFade = 1 - Math.min(p * 1.5, 1);
+  const eyePulse = 0.72 + 0.28 * Math.sin(T * 2.1);
   eyeMat.opacity = eyeFade; pupilMat.opacity = eyeFade;
-  glowMatL.opacity = 0.75 * eyeFade; glowMatR.opacity = 0.75 * eyeFade;
+  glowMatL.opacity = 0.75 * eyeFade * eyePulse; glowMatR.opacity = 0.75 * eyeFade * eyePulse;
 
   coreLight.intensity = 60 + Math.sin(T * 2.3) * 12 + Math.sin(T * 5.1) * 5;
 

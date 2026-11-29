@@ -20,7 +20,7 @@
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {
-  background: #080604;
+  background: #0a0710;
   background-image: radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255, 138, 61, 0.05), transparent 60%);
   color: var(--parchment);
   font-family: 'Inter', system-ui, sans-serif;
@@ -46,7 +46,7 @@ h1 {
 .meta { color: var(--muted); font-size: 0.85rem; letter-spacing: 0.04em; margin-bottom: 8px; }
 .rule {
   height: 1px; margin: 26px 0 40px;
-  background: linear-gradient(90deg, transparent, var(--ember), transparent);
+  background: linear-gradient(90deg, transparent, var(--ember), #8b5cf6, transparent);
   opacity: 0.55; border: 0;
 }
 h2 {
@@ -73,6 +73,13 @@ pre code {
   font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.83rem;
   line-height: 1.7; color: var(--code-text); white-space: pre;
 }
+.k { color: #a78bfa; }
+.s { color: #a9ba8d; }
+.c { color: #8a8577; font-style: italic; }
+.v { color: #ff9a5c; }
+.n { color: #89b4fa; }
+.f { color: #7fb4ff; }
+.d { color: #ff8a3d; font-weight: 600; }
 .scroll-nav {
   display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
   margin-top: 72px; padding-top: 28px; border-top: 1px solid rgba(232, 185, 106, 0.15);
@@ -99,87 +106,87 @@ pre code {
     <hr class="rule">
   </header>
   <article>
-<p>When an application grows, you often need the same CRUD endpoints for many models: list, show, create, update, delete. Writing a full controller for every model means a lot of copied code. A dynamic controller removes that repetition by serving several models through one class.</p><h2>The route</h2><div class="figure"><p class="figcap">routes/api.php</p><pre><code>&lt;?php
+<p>When an application grows, you often need the same CRUD endpoints for many models: list, show, create, update, delete. Writing a full controller for every model means a lot of copied code. A dynamic controller removes that repetition by serving several models through one class.</p><h2>The route</h2><div class="figure"><p class="figcap">routes/api.php</p><pre><code><span class="k">&lt;?php</span>
 
-use App\Http\Controllers\Api\DynamicApiController;
-use Illuminate\Support\Facades\Route;
+<span class="k">use</span> App\Http\Controllers\Api\DynamicApiController;
+<span class="k">use</span> Illuminate\Support\Facades\Route;
 
-Route::apiResource('v1/{resource}', DynamicApiController::class)
-    -&gt;where('resource', 'products|orders|customers');</code></pre></div><p>The <code class="inline">where</code> clause is important. It whitelists exactly which resources the dynamic route may serve, so no one can ask for a model you did not expose.</p><h2>The dynamic controller</h2><div class="figure"><p class="figcap">app/Http/Controllers/Api/DynamicApiController.php</p><pre><code>&lt;?php
+Route::<span class="f">apiResource</span>(<span class="s">'v1/{resource}'</span>, DynamicApiController::<span class="k">class</span>)
+    -&gt;<span class="f">where</span>(<span class="s">'resource'</span>, <span class="s">'products|orders|customers'</span>);</code></pre></div><p>The <code class="inline">where</code> clause is important. It whitelists exactly which resources the dynamic route may serve, so no one can ask for a model you did not expose.</p><h2>The dynamic controller</h2><div class="figure"><p class="figcap">app/Http/Controllers/Api/DynamicApiController.php</p><pre><code><span class="k">&lt;?php</span>
 
-namespace App\Http\Controllers\Api;
+<span class="k">namespace</span> App\Http\Controllers\Api;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+<span class="k">use</span> App\Http\Controllers\Controller;
+<span class="k">use</span> Illuminate\Http\Request;
 
-class DynamicApiController extends Controller
+<span class="k">class</span> DynamicApiController <span class="k">extends</span> Controller
 {
-    private array $models = [
-        'products'  =&gt; \App\Models\Product::class,
-        'orders'    =&gt; \App\Models\Order::class,
-        'customers' =&gt; \App\Models\Customer::class,
+    <span class="k">private</span> <span class="k">array</span> <span class="v">$models</span> = [
+        <span class="s">'products'</span>  =&gt; \App\Models\Product::<span class="k">class</span>,
+        <span class="s">'orders'</span>    =&gt; \App\Models\Order::<span class="k">class</span>,
+        <span class="s">'customers'</span> =&gt; \App\Models\Customer::<span class="k">class</span>,
     ];
 
-    public function index(string $resource)
+    <span class="k">public</span> <span class="k">function</span> <span class="f">index</span>(<span class="k">string</span> <span class="v">$resource</span>)
     {
-        $model = $this-&gt;resolveModel($resource);
+        <span class="v">$model</span> = <span class="v">$this</span>-&gt;<span class="f">resolveModel</span>(<span class="v">$resource</span>);
 
-        return $model::query()-&gt;latest()-&gt;paginate(15);
+        <span class="k">return</span> <span class="v">$model</span>::<span class="f">query</span>()-&gt;<span class="f">latest</span>()-&gt;<span class="f">paginate</span>(<span class="n">15</span>);
     }
 
-    public function store(Request $request, string $resource)
+    <span class="k">public</span> <span class="k">function</span> <span class="f">store</span>(Request <span class="v">$request</span>, <span class="k">string</span> <span class="v">$resource</span>)
     {
-        $model = $this-&gt;resolveModel($resource);
+        <span class="v">$model</span> = <span class="v">$this</span>-&gt;<span class="f">resolveModel</span>(<span class="v">$resource</span>);
 
-        $data = $request-&gt;validate($model::rules());
+        <span class="v">$data</span> = <span class="v">$request</span>-&gt;<span class="f">validate</span>(<span class="v">$model</span>::<span class="f">rules</span>());
 
-        return response()-&gt;json($model::create($data), 201);
+        <span class="k">return</span> <span class="f">response</span>()-&gt;<span class="f">json</span>(<span class="v">$model</span>::<span class="f">create</span>(<span class="v">$data</span>), <span class="n">201</span>);
     }
 
-    public function show(string $resource, int $id)
+    <span class="k">public</span> <span class="k">function</span> <span class="f">show</span>(<span class="k">string</span> <span class="v">$resource</span>, <span class="k">int</span> <span class="v">$id</span>)
     {
-        return $this-&gt;resolveModel($resource)::findOrFail($id);
+        <span class="k">return</span> <span class="v">$this</span>-&gt;<span class="f">resolveModel</span>(<span class="v">$resource</span>)::<span class="f">findOrFail</span>(<span class="v">$id</span>);
     }
 
-    public function update(Request $request, string $resource, int $id)
+    <span class="k">public</span> <span class="k">function</span> <span class="f">update</span>(Request <span class="v">$request</span>, <span class="k">string</span> <span class="v">$resource</span>, <span class="k">int</span> <span class="v">$id</span>)
     {
-        $model  = $this-&gt;resolveModel($resource);
-        $record = $model::findOrFail($id);
+        <span class="v">$model</span>  = <span class="v">$this</span>-&gt;<span class="f">resolveModel</span>(<span class="v">$resource</span>);
+        <span class="v">$record</span> = <span class="v">$model</span>::<span class="f">findOrFail</span>(<span class="v">$id</span>);
 
-        $record-&gt;update($request-&gt;validate($model::rules()));
+        <span class="v">$record</span>-&gt;<span class="f">update</span>(<span class="v">$request</span>-&gt;<span class="f">validate</span>(<span class="v">$model</span>::<span class="f">rules</span>()));
 
-        return response()-&gt;json($record);
+        <span class="k">return</span> <span class="f">response</span>()-&gt;<span class="f">json</span>(<span class="v">$record</span>);
     }
 
-    public function destroy(string $resource, int $id)
+    <span class="k">public</span> <span class="k">function</span> <span class="f">destroy</span>(<span class="k">string</span> <span class="v">$resource</span>, <span class="k">int</span> <span class="v">$id</span>)
     {
-        $this-&gt;resolveModel($resource)::findOrFail($id)-&gt;delete();
+        <span class="v">$this</span>-&gt;<span class="f">resolveModel</span>(<span class="v">$resource</span>)::<span class="f">findOrFail</span>(<span class="v">$id</span>)-&gt;<span class="f">delete</span>();
 
-        return response()-&gt;noContent();
+        <span class="k">return</span> <span class="f">response</span>()-&gt;<span class="f">noContent</span>();
     }
 
-    private function resolveModel(string $resource): string
+    <span class="k">private</span> <span class="k">function</span> <span class="f">resolveModel</span>(<span class="k">string</span> <span class="v">$resource</span>): <span class="k">string</span>
     {
-        abort_unless(isset($this-&gt;models[$resource]), 404);
+        <span class="f">abort_unless</span>(<span class="f">isset</span>(<span class="v">$this</span>-&gt;models[<span class="v">$resource</span>]), <span class="n">404</span>);
 
-        return $this-&gt;models[$resource];
+        <span class="k">return</span> <span class="v">$this</span>-&gt;models[<span class="v">$resource</span>];
     }
-}</code></pre></div><h2>Validation lives on the model</h2><div class="figure"><p class="figcap">app/Models/Product.php</p><pre><code>&lt;?php
+}</code></pre></div><h2>Validation lives on the model</h2><div class="figure"><p class="figcap">app/Models/Product.php</p><pre><code><span class="k">&lt;?php</span>
 
-namespace App\Models;
+<span class="k">namespace</span> App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+<span class="k">use</span> Illuminate\Database\Eloquent\Model;
 
-class Product extends Model
+<span class="k">class</span> Product <span class="k">extends</span> Model
 {
-    protected $fillable = ['name', 'price', 'stock'];
+    <span class="k">protected</span> <span class="v">$fillable</span> = [<span class="s">'name'</span>, <span class="s">'price'</span>, <span class="s">'stock'</span>];
 
-    public static function rules(): array
+    <span class="k">public</span> <span class="k">static</span> <span class="k">function</span> <span class="f">rules</span>(): <span class="k">array</span>
     {
-        return [
-            'name'  =&gt; ['required', 'string', 'max:120'],
-            'price' =&gt; ['required', 'numeric', 'min:0'],
-            'stock' =&gt; ['sometimes', 'integer', 'min:0'],
+        <span class="k">return</span> [
+            <span class="s">'name'</span>  =&gt; [<span class="s">'required'</span>, <span class="s">'string'</span>, <span class="s">'max:120'</span>],
+            <span class="s">'price'</span> =&gt; [<span class="s">'required'</span>, <span class="s">'numeric'</span>, <span class="s">'min:0'</span>],
+            <span class="s">'stock'</span> =&gt; [<span class="s">'sometimes'</span>, <span class="s">'integer'</span>, <span class="s">'min:0'</span>],
         ];
     }
 }</code></pre></div><h2>Why it helps</h2><p>Adding a new resource is now one line in the map and one line in the route whitelist, not a whole new controller. This pattern is great for admin panels and internal APIs with many simple models. When a resource grows and needs special logic, give it its own dedicated controller with Form Requests and API Resources, and take it out of the map.</p>

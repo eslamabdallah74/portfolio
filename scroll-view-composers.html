@@ -20,7 +20,7 @@
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {
-  background: #080604;
+  background: #0a0710;
   background-image: radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255, 138, 61, 0.05), transparent 60%);
   color: var(--parchment);
   font-family: 'Inter', system-ui, sans-serif;
@@ -46,7 +46,7 @@ h1 {
 .meta { color: var(--muted); font-size: 0.85rem; letter-spacing: 0.04em; margin-bottom: 8px; }
 .rule {
   height: 1px; margin: 26px 0 40px;
-  background: linear-gradient(90deg, transparent, var(--ember), transparent);
+  background: linear-gradient(90deg, transparent, var(--ember), #8b5cf6, transparent);
   opacity: 0.55; border: 0;
 }
 h2 {
@@ -73,6 +73,13 @@ pre code {
   font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.83rem;
   line-height: 1.7; color: var(--code-text); white-space: pre;
 }
+.k { color: #a78bfa; }
+.s { color: #a9ba8d; }
+.c { color: #8a8577; font-style: italic; }
+.v { color: #ff9a5c; }
+.n { color: #89b4fa; }
+.f { color: #7fb4ff; }
+.d { color: #ff8a3d; font-weight: 600; }
 .scroll-nav {
   display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
   margin-top: 72px; padding-top: 28px; border-top: 1px solid rgba(232, 185, 106, 0.15);
@@ -99,46 +106,46 @@ pre code {
     <hr class="rule">
   </header>
   <article>
-<p>Some data belongs to the layout, not to one page: the navigation categories, the cart count, the logged in user's name. Passing that data from every controller action is boring and easy to forget. View Composers solve this by attaching data to a view every time it renders, no matter which controller sent it.</p><h2>A quick closure composer</h2><div class="figure"><p class="figcap">app/Providers/AppServiceProvider.php</p><pre><code>&lt;?php
+<p>Some data belongs to the layout, not to one page: the navigation categories, the cart count, the logged in user's name. Passing that data from every controller action is boring and easy to forget. View Composers solve this by attaching data to a view every time it renders, no matter which controller sent it.</p><h2>A quick closure composer</h2><div class="figure"><p class="figcap">app/Providers/AppServiceProvider.php</p><pre><code><span class="k">&lt;?php</span>
 
-namespace App\Providers;
+<span class="k">namespace</span> App\Providers;
 
-use Illuminate\Support\Facades\View;
-use Illuminate\Support\ServiceProvider;
+<span class="k">use</span> Illuminate\Support\Facades\View;
+<span class="k">use</span> Illuminate\Support\ServiceProvider;
 
-class AppServiceProvider extends ServiceProvider
+<span class="k">class</span> AppServiceProvider <span class="k">extends</span> ServiceProvider
 {
-    public function boot(): void
+    <span class="k">public</span> <span class="k">function</span> <span class="f">boot</span>(): <span class="k">void</span>
     {
-        View::composer('layouts.app', function ($view) {
-            $view-&gt;with('cartCount', auth()-&gt;user()?-&gt;cartItems()-&gt;count() ?? 0);
+        View::<span class="f">composer</span>(<span class="s">'layouts.app'</span>, <span class="k">function</span> (<span class="v">$view</span>) {
+            <span class="v">$view</span>-&gt;<span class="f">with</span>(<span class="s">'cartCount'</span>, <span class="f">auth</span>()-&gt;<span class="f">user</span>()?-&gt;<span class="f">cartItems</span>()-&gt;<span class="f">count</span>() ?? <span class="n">0</span>);
         });
     }
-}</code></pre></div><p>Now <code class="inline">layouts.app</code> always has a <code class="inline">$cartCount</code> variable, and no controller had to pass it.</p><h2>A class composer for bigger data</h2><div class="figure"><p class="figcap">app/Http/View/Composers/NavigationComposer.php</p><pre><code>&lt;?php
+}</code></pre></div><p>Now <code class="inline">layouts.app</code> always has a <code class="inline">$cartCount</code> variable, and no controller had to pass it.</p><h2>A class composer for bigger data</h2><div class="figure"><p class="figcap">app/Http/View/Composers/NavigationComposer.php</p><pre><code><span class="k">&lt;?php</span>
 
-namespace App\Http\View\Composers;
+<span class="k">namespace</span> App\Http\View\Composers;
 
-use App\Models\Category;
-use Illuminate\View\View;
+<span class="k">use</span> App\Models\Category;
+<span class="k">use</span> Illuminate\View\View;
 
-class NavigationComposer
+<span class="k">class</span> NavigationComposer
 {
-    public function compose(View $view): void
+    <span class="k">public</span> <span class="k">function</span> <span class="f">compose</span>(View <span class="v">$view</span>): <span class="k">void</span>
     {
-        $view-&gt;with('categories', Category::orderBy('name')-&gt;get());
+        <span class="v">$view</span>-&gt;<span class="f">with</span>(<span class="s">'categories'</span>, Category::<span class="f">orderBy</span>(<span class="s">'name'</span>)-&gt;<span class="f">get</span>());
     }
-}</code></pre></div><div class="figure"><p class="figcap">app/Providers/AppServiceProvider.php (boot method)</p><pre><code>use App\Http\View\Composers\NavigationComposer;
-use Illuminate\Support\Facades\View;
+}</code></pre></div><div class="figure"><p class="figcap">app/Providers/AppServiceProvider.php (boot method)</p><pre><code><span class="k">use</span> App\Http\View\Composers\NavigationComposer;
+<span class="k">use</span> Illuminate\Support\Facades\View;
 
-public function boot(): void
+<span class="k">public</span> <span class="k">function</span> <span class="f">boot</span>(): <span class="k">void</span>
 {
-    View::composer('layouts.*', NavigationComposer::class);
+    View::<span class="f">composer</span>(<span class="s">'layouts.*'</span>, NavigationComposer::<span class="k">class</span>);
 }</code></pre></div><p>The wildcard <code class="inline">layouts.*</code> means every view inside the layouts folder receives the categories. In Blade you just loop over them:</p><div class="figure"><p class="figcap">resources/views/layouts/app.blade.php</p><pre><code>&lt;nav&gt;
-    @foreach ($categories as $category)
-        &lt;a href="{{ url('/categories/' . $category-&gt;slug) }}"&gt;
-            {{ $category-&gt;name }}
+    <span class="d">@foreach</span> (<span class="v">$categories</span> <span class="k">as</span> <span class="v">$category</span>)
+        &lt;a href=<span class="s">"{{ url('/categories/' . $category-&gt;slug) }}"</span>&gt;
+            <span class="d">{{</span> <span class="v">$category</span>-&gt;name <span class="d">}}</span>
         &lt;/a&gt;
-    @endforeach
+    <span class="d">@endforeach</span>
 &lt;/nav&gt;</code></pre></div><h2>Why it helps</h2><p>Controllers stop repeating the same queries, and the layout data is always there even for pages you forgot about. If the query is heavy, wrap it in <code class="inline">Cache::remember</code> inside the composer so it does not run on every request. Use composers for layout level data; keep page specific data in the controller or a ViewModel.</p>
   </article>
   <nav class="scroll-nav">
