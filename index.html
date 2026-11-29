@@ -52,17 +52,16 @@ body { background: #0a0710; color: var(--parchment); font-family: 'Inter', syste
 
 .hero-ui {
   position: fixed; inset: 0; z-index: 10;
-  display: flex; flex-direction: column; justify-content: center; align-items: center;
-  text-align: center; pointer-events: none; padding: 0 6vw;
-  transform: translateY(-9vh);
+  display: flex; flex-direction: column; justify-content: flex-start; align-items: center;
+  text-align: center; pointer-events: none; padding: 6.5vh 6vw 0;
 }
 .hero-kicker {
   color: var(--gold); letter-spacing: 0.5em; text-transform: uppercase;
-  font-size: clamp(0.62rem, 1.4vw, 0.8rem); margin-bottom: 3.2vh;
+  font-size: clamp(0.62rem, 1.4vw, 0.8rem); margin-bottom: 2.2vh;
 }
 .hero-title {
   font-family: 'Cinzel', serif;
-  font-size: clamp(2.9rem, 10.5vw, 8.6rem);
+  font-size: clamp(2.4rem, 7.6vw, 5.6rem);
   font-weight: 700; line-height: 1.02; letter-spacing: 0.02em;
   color: var(--parchment);
   text-shadow:
@@ -73,17 +72,17 @@ body { background: #0a0710; color: var(--parchment); font-family: 'Inter', syste
     0 0 90px rgba(0,0,0,0.85);
 }
 .hero-ar {
-  margin-top: 1.2vh; color: var(--gold); font-size: clamp(1.05rem, 2.6vw, 1.7rem);
+  margin-top: 0.8vh; color: var(--gold); font-size: clamp(1.05rem, 2.6vw, 1.7rem);
   letter-spacing: 0; line-height: 1.4;
   text-shadow: 0 0 14px rgba(0,0,0,0.95), 0 2px 10px rgba(0,0,0,0.9);
 }
 .hero-line {
-  margin-top: 2.2vh; color: #cfc2ab; font-size: clamp(0.82rem, 1.7vw, 1rem);
+  margin-top: 1.2vh; color: #cfc2ab; font-size: clamp(0.82rem, 1.7vw, 1rem);
   letter-spacing: 0.06em; font-style: italic; max-width: 34em;
   text-shadow: 0 0 12px rgba(0,0,0,0.95), 0 2px 8px rgba(0,0,0,0.9);
 }
 .hero-rule {
-  width: min(340px, 50vw); height: 1px; margin: 2.6vh auto 0;
+  width: min(340px, 50vw); height: 1px; margin: 1.8vh auto 0;
   background: linear-gradient(90deg, transparent, var(--ember), transparent);
   position: relative;
 }
@@ -93,10 +92,10 @@ body { background: #0a0710; color: var(--parchment); font-family: 'Inter', syste
   box-shadow: 0 0 12px var(--ember);
 }
 .hero-sub {
-  margin-top: 2.6vh; font-family: 'Cinzel', serif;
+  margin-top: 1.8vh; font-family: 'Cinzel', serif;
   font-size: clamp(0.95rem, 2.1vw, 1.4rem); color: var(--gold); letter-spacing: 0.14em;
 }
-.hero-stack { margin-top: 1.4vh; color: var(--muted); font-size: clamp(0.72rem, 1.5vw, 0.88rem); letter-spacing: 0.3em; text-transform: uppercase; }
+.hero-stack { margin-top: 1vh; color: var(--muted); font-size: clamp(0.72rem, 1.5vw, 0.88rem); letter-spacing: 0.3em; text-transform: uppercase; }
 .hero-ui > *:not(.hero-name) { opacity: 0; }
 
 .hud {
@@ -117,7 +116,7 @@ body { background: #0a0710; color: var(--parchment); font-family: 'Inter', syste
 .hud-br .bar { display: inline-block; width: 60px; height: 1px; background: rgba(163, 147, 124, 0.4); margin-left: 10px; vertical-align: middle; position: relative; }
 .hud-br .bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: var(--ember); box-shadow: 0 0 6px var(--ember); }
 .scroll-hint {
-  position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 10;
+  position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 10;
   color: var(--gold); font-size: 0.74rem; letter-spacing: 0.34em; text-transform: uppercase; opacity: 0;
   text-align: center; text-shadow: 0 0 14px rgba(255, 138, 61, 0.45);
   animation: hintPulse 2.4s ease-in-out infinite;
@@ -128,9 +127,9 @@ body { background: #0a0710; color: var(--parchment); font-family: 'Inter', syste
 }
 @keyframes hintPulse { 0%, 100% { filter: brightness(0.85); } 50% { filter: brightness(1.2); } }
 @keyframes chevDrop { 0%, 100% { transform: translateY(0); opacity: 0.6; } 50% { transform: translateY(5px); opacity: 1; } }
-@media (max-width: 760px) { .scroll-hint { font-size: 0.62rem; letter-spacing: 0.18em; max-width: 78vw; text-align: center; line-height: 2; } }
+@media (max-width: 760px) { .scroll-hint { font-size: 0.62rem; letter-spacing: 0.18em; max-width: 78vw; text-align: center; line-height: 2; } .hud-tl, .hud-tr { display: none; } }
 .scroll-hint::after {
-  content: ''; display: block; width: 1px; height: 34px; margin: 10px auto 0;
+  content: ''; display: block; width: 1px; height: 14px; margin: 6px auto 0;
   background: linear-gradient(180deg, var(--ember), transparent);
   animation: drip 1.8s ease-in-out infinite;
 }
@@ -1067,8 +1066,8 @@ function buildScene(tier) {
   eyeL = eL.group; pupilL = eL.pupil; glowMatL = eL.glowMat;
   eyeR = eR.group; pupilR = eR.pupil; glowMatR = eR.glowMat;
 
-  creature.position.y = -2.05;
-  creature.scale.setScalar(0.8);
+  creature.position.y = -1.3;
+  creature.scale.setScalar(0.58);
   scene.add(creature);
 
   function ring(radius, color, opacity, tilt) {
@@ -1080,9 +1079,10 @@ function buildScene(tier) {
     scene.add(m);
     return m;
   }
-  ring1 = ring(3.9, 0xff8a3d, 0.4, Math.PI / 2.15);
-  ring2 = ring(4.7, 0x8b5cf6, 0.28, Math.PI / 1.85);
+  ring1 = ring(2.2, 0xff8a3d, 0.4, Math.PI / 6);
+  ring2 = ring(3.0, 0x8b5cf6, 0.28, Math.PI / 2.9);
   ring2.rotation.y = 0.5;
+  ring1.position.set(0, -1.7, -1.6); ring2.position.set(0, -1.3, -2.4);
 
   /* Runestones orbiting the inner ring */
   for (let i = 0; i < cfg.shards; i++) {
@@ -1090,7 +1090,7 @@ function buildScene(tier) {
       new THREE.OctahedronGeometry(0.08 + Math.random() * 0.05, 0),
       new THREE.MeshStandardMaterial({ color: 0x170d18, roughness: 0.9, emissive: 0xff8a3d, emissiveIntensity: 0.12 })
     );
-    s.userData = { a: (i / cfg.shards) * Math.PI * 2, r: 3.9, speed: 0.1 + Math.random() * 0.1 };
+    s.userData = { a: (i / cfg.shards) * Math.PI * 2, r: 2.5, speed: 0.1 + Math.random() * 0.1 };
     scene.add(s);
     shards.push(s);
   }
@@ -1307,7 +1307,9 @@ function frame() {
   pupilL.position.x = pupX; pupilR.position.x = pupX;
   pupilL.position.y = pupY; pupilR.position.y = pupY;
   const breath = Math.sin(T * 1.25);
-  creature.scale.setScalar(0.8 * (1 + breath * 0.025));
+  creature.scale.setScalar(0.58 * Math.min(portraitBoost, 1.4) * (1 + breath * 0.025));
+  const ringScale = Math.min(portraitBoost, 1.4);
+  ring1.scale.setScalar(ringScale); ring2.scale.setScalar(ringScale);
   blobUniforms.uAmp.value = 0.34 + breath * 0.06;
   if (T > nextBlink) { blinkStart = T; nextBlink = T + 2.8 + Math.random() * 3.5; }
   const blinkPh = (T - blinkStart) / 0.16;
@@ -1327,7 +1329,7 @@ function frame() {
 
   for (const s of shards) {
     const a = s.userData.a + T * s.userData.speed;
-    s.position.set(Math.cos(a) * s.userData.r, Math.sin(a * 1.3) * 0.6, Math.sin(a) * s.userData.r);
+    s.position.set(Math.cos(a) * s.userData.r * Math.min(portraitBoost, 1.4), -1.3 + Math.sin(a * 1.3) * 0.5, Math.sin(a) * s.userData.r * Math.min(portraitBoost, 1.4));
     s.rotation.x = T * 0.5;
     s.rotation.y = T * 0.3;
   }
