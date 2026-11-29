@@ -31,6 +31,31 @@ html { scroll-behavior: smooth; scroll-padding-top: 76px; }
 body { background: #0a0710; color: var(--parchment); font-family: 'Inter', system-ui, sans-serif; overflow-x: hidden; }
 #gl { position: fixed; inset: 0; z-index: 0; }
 #spacer { height: 112vh; }
+#hz-scroll { display: none; }
+
+/* Horizontal gallery mode: JS adds .hz on desktop with a fine pointer.
+   The window scrollbar stays vertical; main becomes a fixed horizontal track. */
+html.hz body { overflow-x: hidden; }
+html.hz #spacer { display: none; }
+html.hz #hz-scroll { display: block; }
+html.hz main {
+  position: fixed; top: 0; left: 0; height: 100vh; width: max-content;
+  display: flex; flex-direction: row; align-items: stretch;
+  z-index: 5; will-change: transform;
+}
+html.hz .hz-lead { flex: 0 0 100vw; }
+html.hz .chapter {
+  flex: 0 0 100vw; width: 100vw; max-width: none; height: 100vh;
+  margin: 0; padding: 11vh max(6vw, calc((100vw - 1180px) / 2));
+  overflow-y: auto; scrollbar-width: none;
+}
+html.hz .chapter::-webkit-scrollbar { display: none; }
+html.hz .footer {
+  flex: 0 0 62vw; height: 100vh; position: relative; z-index: 5;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 0 8vw;
+}
+html.hz .scroll-hint .chev { display: inline-block; transform: rotate(-90deg); }
 
 .grain {
   position: fixed; inset: -50%; z-index: 40; pointer-events: none;
@@ -887,10 +912,10 @@ const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerH
 camera.position.set(0, 0, 26);
 
 /* Ember light at the core + faint ambient */
-const coreLight = new THREE.PointLight(0xff8a3d, 60, 40, 1.8);
+const coreLight = new THREE.PointLight(0xff8a3d, 82, 44, 1.8);
 scene.add(coreLight);
-scene.add(new THREE.AmbientLight(0x2a1a38, 1.2));
-const rimLight = new THREE.PointLight(0x8b5cf6, 34, 46, 1.9);
+scene.add(new THREE.AmbientLight(0x2a1a38, 1.6));
+const rimLight = new THREE.PointLight(0x8b5cf6, 48, 50, 1.9);
 rimLight.position.set(-7, 4, -5);
 scene.add(rimLight);
 
@@ -970,6 +995,7 @@ const blobMat = new THREE.ShaderMaterial({
     varying float vNoise;
     varying vec3 vWorldPos;
     varying vec3 vWorldNormal;
+    varying vec3 vLocalDir;
     void main() {
       float t = uTime * 0.35;
       float n = snoise(normal * 1.5 + t);
@@ -980,6 +1006,7 @@ const blobMat = new THREE.ShaderMaterial({
       vec3 displaced = position + normal * d;
       displaced += normal * uDisperse * (2.0 + snoise(normal * 2.0 + t) * 1.5);
       vNoise = n * 0.5 + 0.5;
+      vLocalDir = normalize(position);
       vec4 wp = modelMatrix * vec4(displaced, 1.0);
       vWorldPos = wp.xyz;
       vWorldNormal = normalize(mat3(modelMatrix) * normal);
@@ -989,17 +1016,36 @@ const blobMat = new THREE.ShaderMaterial({
     varying float vNoise;
     varying vec3 vWorldPos;
     varying vec3 vWorldNormal;
+    varying vec3 vLocalDir;
     void main() {
       vec3 viewDir = normalize(cameraPosition - vWorldPos);
-      float fresnel = pow(1.0 - max(dot(viewDir, normalize(vWorldNormal)), 0.0), 2.0);
-      vec3 char_ = vec3(0.06, 0.035, 0.02);
-      vec3 ember = vec3(1.0, 0.42, 0.13);
-      vec3 gold = vec3(0.95, 0.72, 0.35);
+      vec3 N = normalize(vWorldNormal);
+      float fresnel = pow(1.0 - max(dot(viewDir, N), 0.0), 2.0);
+      /* dragon scale rows in spherical coords of the head */
+      float lon = atan(vLocalDir.x, vLocalDir.z);
+      float lat = asin(clamp(vLocalDir.y, -1.0, 1.0));
+      vec2 sc = vec2(lon * 4.6, lat * 7.2);
+      sc.x += mod(floor(sc.y), 2.0) * 0.5;
+      vec2 f = fract(sc) - 0.5;
+      float dScale = length(f * vec2(1.0, 1.45));
+      float plate = smoothstep(0.52, 0.30, dScale);
+      float ridge = smoothstep(0.30, 0.52, dScale) * smoothstep(0.62, 0.46, dScale);
+      vec3 char_ = vec3(0.040, 0.026, 0.048);
+      vec3 scaleCol = vec3(0.085, 0.046, 0.080);
+      vec3 col = mix(char_, scaleCol, plate);
+      col += vec3(0.26, 0.14, 0.22) * ridge * 0.35;
+      /* ember light from the core, below and in front */
+      float under = max(dot(N, normalize(vec3(0.0, -0.5, 0.75))), 0.0);
+      col += vec3(1.0, 0.42, 0.13) * pow(under, 2.6) * 0.34;
+      /* glowing seams in the noise creases */
       float cracks = smoothstep(0.62, 0.86, vNoise);
-      vec3 col = char_;
-      col += ember * cracks * 0.55;
-      col += ember * fresnel * 0.4;
-      col = mix(col, gold, pow(fresnel, 3.0) * 0.3);
+      col += vec3(1.0, 0.45, 0.14) * cracks * 0.45;
+      /* violet rim from the back-left */
+      float rimFacing = max(dot(N, normalize(vec3(-0.55, 0.35, -0.6))), 0.0);
+      col += vec3(0.55, 0.36, 0.96) * pow(fresnel, 2.0) * (0.30 + rimFacing * 1.0);
+      col += vec3(1.0, 0.62, 0.25) * pow(fresnel, 3.5) * 0.35;
+      /* gold crest along the crown */
+      col += vec3(0.95, 0.72, 0.35) * smoothstep(0.72, 0.98, vLocalDir.y) * 0.16;
       gl_FragColor = vec4(col, 1.0);
     }`,
 });
@@ -1020,18 +1066,25 @@ function sculptHead(geo) {
     if (v.y < -2.0) v.y = -2.0 - (v.y + 2.0) * 0.35; // rounded chin, no spike
     if (ny > 0.15) v.x *= 1.08; // temple width
     if (v.z > 0 && ny > 0.3 && ny < 0.55) {
-      v.z += 0.12 * Math.sin(((ny - 0.3) / 0.25) * Math.PI); // brow ridge above the eyes
+      v.z += 0.06 * Math.sin(((ny - 0.3) / 0.25) * Math.PI); // brow ridge above the eyes
     }
     if (v.z < -1.4) v.z *= 0.9;
     pos.setXYZ(i, v.x, v.y, v.z);
   }
   geo.computeVertexNormals();
+  /* Smooth normals from the sculpted positions so the head shades as skin, not plates */
+  const nrm = geo.attributes.normal;
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i).normalize();
+    nrm.setXYZ(i, v.x, v.y, v.z);
+  }
   return geo;
 }
 
 /* Scene objects, rebuilt when the tier changes */
 let creature, headMesh, eyeL, eyeR, pupilL, pupilR, glowL, glowR, ring1, ring2, embers, stars, starUniforms, shards = [];
-let eyeMat, pupilMat, glowMatL, glowMatR;
+let eyeMat, pupilMat, glowMatL, glowMatR, haloMatL, haloMatR;
+let mistSprites = [];
 function buildScene(tier) {
   const cfg = TIERS[tier];
   if (creature) {
@@ -1041,17 +1094,19 @@ function buildScene(tier) {
   for (const o of [ring1, ring2, embers, stars, ...shards]) {
     if (o) { scene.remove(o); o.geometry.dispose(); o.material.dispose(); }
   }
+  for (const m of mistSprites) { scene.remove(m); m.material.dispose(); }
+  mistSprites = [];
   shards = [];
 
   creature = new THREE.Group();
   headMesh = new THREE.Mesh(sculptHead(new THREE.IcosahedronGeometry(2.3, cfg.blobDetail)), blobMat);
   creature.add(headMesh);
 
-  /* Ember eyes with dark slit pupils that track the cursor */
+  /* Layered ember eyes with slit pupils that track the cursor */
   eyeMat = new THREE.MeshBasicMaterial({ color: 0xffc25e, transparent: true });
   pupilMat = new THREE.MeshBasicMaterial({ color: 0x070403, transparent: true });
-  const eyeGeo = new THREE.SphereGeometry(0.38, 20, 14);
-  const pupilGeo = new THREE.SphereGeometry(0.2, 14, 10);
+  const eyeGeo = new THREE.SphereGeometry(0.45, 20, 14);
+  const pupilGeo = new THREE.SphereGeometry(0.24, 14, 10);
   function makeEye(side) {
     const g = new THREE.Group();
     const ball = new THREE.Mesh(eyeGeo, eyeMat);
@@ -1061,21 +1116,64 @@ function buildScene(tier) {
     pupil.scale.set(0.5, 1.35, 0.5);
     pupil.position.z = 0.2;
     g.add(pupil);
-    const gm = new THREE.SpriteMaterial({ map: dotTex, color: 0xffb050, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false });
+    /* white-hot core on top of the pupil */
+    const coreMat = new THREE.SpriteMaterial({ map: dotTex, color: 0xfff2c8, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
+    const core = new THREE.Sprite(coreMat);
+    core.scale.set(0.5, 0.5, 1);
+    core.position.z = 0.24;
+    g.add(core);
+    /* mid glow */
+    const gm = new THREE.SpriteMaterial({ map: dotTex, color: 0xffb050, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false });
     const glow = new THREE.Sprite(gm);
-    glow.scale.set(1.15, 1.15, 1);
+    glow.scale.set(1.5, 1.5, 1);
     glow.position.z = 0.26;
     g.add(glow);
-    g.position.set(0.84 * side, 0.55, 1.88);
+    /* wide soft halo */
+    const hm = new THREE.SpriteMaterial({ map: dotTex, color: 0xff7a2d, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false });
+    const halo = new THREE.Sprite(hm);
+    halo.scale.set(3.1, 3.1, 1);
+    halo.position.z = 0.3;
+    g.add(halo);
+    g.position.set(0.95 * side, 0.58, 1.95);
     creature.add(g);
-    return { group: g, ball, pupil, glowMat: gm };
+    return { group: g, ball, pupil, glowMat: gm, haloMat: hm };
   }
   const eL = makeEye(-1), eR = makeEye(1);
   eyeL = eL.group; pupilL = eL.pupil; glowMatL = eL.glowMat;
   eyeR = eR.group; pupilR = eR.pupil; glowMatR = eR.glowMat;
+  haloMatL = eL.haloMat; haloMatR = eR.haloMat;
 
-  creature.position.y = -1.3;
-  creature.scale.setScalar(0.58);
+  /* Swept-back horns, bent cones with ember-lit ridges */
+  function makeHorn(side) {
+    const hg = new THREE.ConeGeometry(0.42, 3.2, 12, 18);
+    hg.translate(0, 1.6, 0);
+    const hp = hg.attributes.position;
+    const hv = new THREE.Vector3();
+    for (let i = 0; i < hp.count; i++) {
+      hv.fromBufferAttribute(hp, i);
+      const t = Math.max(hv.y, 0) / 3.2;
+      hv.z -= t * t * 1.9;
+      hv.x += side * t * t * 0.9;
+      hp.setXYZ(i, hv.x, hv.y, hv.z);
+    }
+    hg.computeVertexNormals();
+    const horn = new THREE.Mesh(hg, new THREE.MeshStandardMaterial({ color: 0x140b0a, roughness: 0.65, metalness: 0.15, emissive: 0xff6a22, emissiveIntensity: 0.05 }));
+    horn.position.set(side * 1.45, 1.55, 0.0);
+    horn.rotation.z = -side * 0.5;
+    horn.rotation.x = -0.28;
+    /* ember glow at the horn tip */
+    const tm = new THREE.SpriteMaterial({ map: dotTex, color: 0xffa050, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
+    const tip = new THREE.Sprite(tm);
+    tip.scale.set(0.55, 0.55, 1);
+    tip.position.set(side * 0.9, 3.2, -1.9);
+    horn.add(tip);
+    creature.add(horn);
+    return horn;
+  }
+  makeHorn(-1); makeHorn(1);
+
+  creature.position.y = -1.45;
+  creature.scale.setScalar(0.7);
   scene.add(creature);
 
   function ring(radius, color, opacity, tilt) {
@@ -1184,6 +1282,19 @@ function buildScene(tier) {
   stars = new THREE.Points(starGeo, starMat);
   scene.add(stars);
 
+  /* Slow-drifting mist wreaths around the guardian */
+  const mistCount = tier === 'low' ? 10 : tier === 'medium' ? 20 : 30;
+  for (let i = 0; i < mistCount; i++) {
+    const mm = new THREE.SpriteMaterial({ map: dotTex, color: 0x6b4d8f, transparent: true, opacity: 0, depthWrite: false });
+    const sp = new THREE.Sprite(mm);
+    const r = 2.4 + Math.random() * 3.6, a = Math.random() * Math.PI * 2;
+    const wsc = 2.4 + Math.random() * 3.4;
+    sp.scale.set(wsc, wsc * 0.55, 1);
+    sp.userData = { a, r, sp: 0.02 + Math.random() * 0.05, y0: -1.7 + Math.random() * 2.4, w: Math.random() * 6.28, o: 0.05 + Math.random() * 0.075 };
+    mistSprites.push(sp);
+    scene.add(sp);
+  }
+
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, cfg.pixelRatio));
   document.querySelector('.grain').style.display = cfg.grain ? '' : 'none';
 }
@@ -1221,16 +1332,58 @@ if (SNAP || !('IntersectionObserver' in window) || reducedMotion) {
   for (const el of rvEls) io.observe(el);
 }
 
+/* ---------- Horizontal gallery on desktop: vertical scroll drives sideways motion ---------- */
+const mainEl = document.querySelector('main');
+const footerEl = document.querySelector('.footer');
+const hzQuery = window.matchMedia('(min-width: 761px)'); // touch-first devices keep the vertical layout via the coarse-pointer check below
+let hz = false, hzScrollEl = null, hzLeadEl = null;
+function sizeHz() {
+  if (!hz) return;
+  hzScrollEl.style.height = (mainEl.scrollWidth - window.innerWidth + window.innerHeight) + 'px';
+}
+function layoutMode() {
+  const want = hzQuery.matches && !window.matchMedia('(pointer: coarse)').matches && !SNAP;
+  if (want === hz) { if (hz) sizeHz(); return; }
+  hz = want;
+  document.documentElement.classList.toggle('hz', hz);
+  if (hz) {
+    if (!hzScrollEl) { hzScrollEl = document.createElement('div'); hzScrollEl.id = 'hz-scroll'; hzScrollEl.setAttribute('aria-hidden', 'true'); document.body.appendChild(hzScrollEl); }
+    if (!hzLeadEl) {
+      hzLeadEl = document.createElement('div'); hzLeadEl.className = 'hz-lead'; hzLeadEl.setAttribute('aria-hidden', 'true');
+      mainEl.prepend(hzLeadEl);
+      mainEl.appendChild(footerEl); // footer becomes the last panel of the gallery
+    }
+    sizeHz();
+  }
+  buildSecIo();
+}
+
 /* Nav active section */
-{
-  const navLinks = [...document.querySelectorAll('.nav a')];
-  const secIo = new IntersectionObserver((entries) => {
+const navLinksAll = [...document.querySelectorAll('.nav a')];
+let secIo = null;
+function buildSecIo() {
+  if (secIo) secIo.disconnect();
+  secIo = new IntersectionObserver((entries) => {
     for (const en of entries) {
       if (!en.isIntersecting) continue;
-      for (const a of navLinks) a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id);
+      for (const a of navLinksAll) a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id);
     }
-  }, { rootMargin: '-40% 0px -55% 0px' });
+  }, { rootMargin: hz ? '0px -45% 0px -45%' : '-40% 0px -55% 0px' });
   for (const s of document.querySelectorAll('.chapter')) secIo.observe(s);
+}
+layoutMode();
+hzQuery.addEventListener('change', layoutMode);
+
+/* In-page links map to horizontal positions in gallery mode */
+for (const a of document.querySelectorAll('a[href^="#"]')) {
+  a.addEventListener('click', (e) => {
+    if (!hz) return;
+    const id = a.getAttribute('href');
+    const sec = id === '#top' ? null : document.querySelector(id);
+    if (id !== '#top' && !sec) return;
+    e.preventDefault();
+    window.scrollTo({ top: sec ? sec.offsetLeft : 0, behavior: 'smooth' });
+  });
 }
 
 /* Ghost numeral parallax */
@@ -1244,7 +1397,9 @@ if (doParallax) {
     requestAnimationFrame(() => {
       for (const g of ghosts) {
         const r = g.parentElement.getBoundingClientRect();
-        g.style.transform = `translateY(${(r.top - window.innerHeight * 0.5) * -0.07}px)`;
+        g.style.transform = hz
+          ? `translateX(${(r.left - window.innerWidth * 0.5) * -0.07}px)`
+          : `translateY(${(r.top - window.innerHeight * 0.5) * -0.07}px)`;
       }
       tick = false;
     });
@@ -1277,9 +1432,9 @@ function updateNavActive() {
   const now = performance.now();
   if (now - navActiveTick < 200) return;
   navActiveTick = now;
-  const y = window.scrollY + window.innerHeight * 0.4;
+  const y = hz ? window.scrollY + window.innerWidth * 0.4 : window.scrollY + window.innerHeight * 0.4;
   let current = null;
-  for (const sec of chapterEls) { if (sec.offsetTop <= y) current = sec.id; }
+  for (const sec of chapterEls) { if ((hz ? sec.offsetLeft : sec.offsetTop) <= y) current = sec.id; }
   for (const a of navLinks) {
     a.classList.toggle('active', a.getAttribute('href') === '#' + current);
   }
@@ -1292,10 +1447,9 @@ let running = true;
 let rafPending = true;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
-    baseTime += (performance.now() - lastNow) / 1000;
     running = false;
   } else {
-    lastNow = performance.now();
+    lastNow = performance.now(); // resume without a time jump
     running = true;
     if (!rafPending) { rafPending = true; scheduleFrame(frame); }
   }
@@ -1313,7 +1467,7 @@ function adaptQuality(dt) {
     if (frameTimes.length > 150) frameTimes.shift();
   }
   lastFrameAt = now;
-  const t = baseTime + dt;
+  const t = baseTime;
   if (t > 4.5 && frameTimes.length >= 120) {
     adaptChecked = true;
     const avg = frameTimes.reduce((a, b) => a + b, 0) / frameTimes.length;
@@ -1342,7 +1496,8 @@ function frame() {
   const nowMs = performance.now();
   const dt = (nowMs - lastNow) / 1000;
   lastNow = nowMs;
-  const live = baseTime + dt;
+  baseTime += dt;
+  const live = baseTime;
   // Reduced motion: freeze time after the intro completes so the scene is static and all content is simply visible
   const T = FIXED_T !== null ? FIXED_T : (reducedMotion ? 3.2 : live);
   const e = FIXED_P !== null ? FIXED_P
@@ -1354,7 +1509,7 @@ function frame() {
   adaptQuality(dt);
 
   const intro = easeInOut(Math.min(T / 1.4, 1));
-  let z = 26 - intro * 17.5;
+  let z = 26 - intro * 18;
   z -= easeInOut(p) * 10;
   z *= portraitBoost; // pull back on portrait screens so the core is not cropped
   camera.position.z = Math.max(z, 1.2);
@@ -1379,10 +1534,11 @@ function frame() {
   pupilL.position.x = pupX; pupilR.position.x = pupX;
   pupilL.position.y = pupY; pupilR.position.y = pupY;
   const breath = Math.sin(T * 1.25);
-  creature.scale.setScalar(0.58 * Math.min(portraitBoost, 1.4) * (1 + breath * 0.045));
-  const ringScale = Math.min(portraitBoost, 1.4);
+  const sizeK = 0.75 / 0.58; // rings and shard orbits grow with the creature
+  creature.scale.setScalar(0.7 * Math.min(portraitBoost, 1.4) * (1 + breath * 0.045));
+  const ringScale = Math.min(portraitBoost, 1.4) * sizeK;
   ring1.scale.setScalar(ringScale); ring2.scale.setScalar(ringScale);
-  blobUniforms.uAmp.value = 0.38 + breath * 0.09;
+  blobUniforms.uAmp.value = 0.3 + breath * 0.07;
   if (T > nextBlink) { blinkStart = T; nextBlink = T + 2.8 + Math.random() * 3.5; }
   const blinkPh = (T - blinkStart) / 0.16;
   const blinkS = blinkPh < 1 ? 1 - Math.sin(Math.min(blinkPh, 1) * Math.PI) * 0.85 : 1;
@@ -1391,9 +1547,11 @@ function frame() {
   const eyeFade = 1 - Math.min(p * 1.5, 1);
   const eyePulse = 0.72 + 0.28 * Math.sin(T * 2.1);
   eyeMat.opacity = eyeFade; pupilMat.opacity = eyeFade;
-  glowMatL.opacity = 0.75 * eyeFade * eyePulse; glowMatR.opacity = 0.75 * eyeFade * eyePulse;
+  glowMatL.opacity = 0.9 * eyeFade * eyePulse; glowMatR.opacity = 0.9 * eyeFade * eyePulse;
+  const haloPulse = 0.75 + 0.25 * Math.sin(T * 1.7 + 1.2);
+  haloMatL.opacity = 0.3 * eyeFade * haloPulse; haloMatR.opacity = 0.3 * eyeFade * haloPulse;
 
-  coreLight.intensity = 60 + Math.sin(T * 2.3) * 12 + Math.sin(T * 5.1) * 5;
+  coreLight.intensity = 82 + Math.sin(T * 2.3) * 16 + Math.sin(T * 5.1) * 6;
 
   ring1.rotation.z = T * 0.16;
   ring2.rotation.z = -T * 0.11;
@@ -1402,9 +1560,17 @@ function frame() {
 
   for (const s of shards) {
     const a = s.userData.a + T * s.userData.speed;
-    s.position.set(Math.cos(a) * s.userData.r * Math.min(portraitBoost, 1.4), -1.3 + Math.sin(a * 1.3) * 0.5, Math.sin(a) * s.userData.r * Math.min(portraitBoost, 1.4));
+    s.position.set(Math.cos(a) * s.userData.r * Math.min(portraitBoost, 1.4) * sizeK, -1.45 + Math.sin(a * 1.3) * 0.6 * sizeK, Math.sin(a) * s.userData.r * Math.min(portraitBoost, 1.4) * sizeK);
     s.rotation.x = T * 0.5;
     s.rotation.y = T * 0.3;
+  }
+
+  for (const m of mistSprites) {
+    const u = m.userData;
+    const a = u.a + T * u.sp;
+    m.position.set(Math.cos(a) * u.r, u.y0 + Math.sin(T * 0.3 + u.w) * 0.3, Math.sin(a) * u.r * 0.7 - 0.5);
+    m.material.opacity = u.o * (0.65 + 0.35 * Math.sin(T * 0.5 + u.w)) * (1 - p);
+    m.visible = !entered;
   }
 
   const ep = embers.geometry.attributes.position.array;
@@ -1429,6 +1595,7 @@ function frame() {
   heroName.style.opacity = 1 - easeInOut(Math.min(p * 2.2, 1));
   heroName.style.transform = `translateY(${-p * 60}px)`;
   heroUi.style.visibility = p > 0.55 ? 'hidden' : 'visible';
+  if (hz) mainEl.style.transform = `translate3d(${-window.scrollY}px, 0, 0)`;
   pbar.style.width = (pageP * 100) + '%';
   navEl.classList.toggle('on', p > 0.9);
   document.body.classList.toggle('nav-on', p > 0.9);
@@ -1483,7 +1650,7 @@ function fitCamera() {
   renderer.setSize(window.innerWidth, window.innerHeight);
 }
 fitCamera();
-window.addEventListener('resize', fitCamera);
+window.addEventListener('resize', () => { fitCamera(); sizeHz(); });
 
 /* Copy email address with feedback */
 const copyBtn = document.getElementById('copyEmail');
