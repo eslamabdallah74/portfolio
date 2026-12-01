@@ -1,0 +1,28 @@
+# Eslam Abass
+
+> Eslam Abass is a full stack developer from Suez, Egypt, with 4+ years of experience building web platforms with Laravel and Vue.js. He has shipped e-learning platforms, school management systems, telecom tooling and SaaS products for clients in Egypt, Saudi Arabia and Kuwait.
+
+## About
+
+- Name: Eslam Abass (إسلام عباس)
+- Role: Full Stack Developer
+- Location: Suez, Egypt
+- Stack: Laravel, Vue.js, MySQL, REST API design
+- Contact: eslamabdallaho301@gmail.com
+- GitHub: https://github.com/eslamabdallah74
+
+## Selected work
+
+- [Elkheta E-Learning Platform](https://elkheta.com): courses, exams and live progress tracking for students and teachers
+- [Nook Mate](https://nookmate.net): Arabic-first property management platform for landlords in Egypt
+- [Ibright Schools](https://dwam.app/): school management platform for multiple schools
+
+## Writing
+
+- [Laravel ViewModel: A Smarter Way to Handle View Data](https://www.eslam-abass.online/scroll-viewmodel.html)
+- [Restful API (Dynamic) in Laravel](https://www.eslam-abass.online/scroll-restful-api.html)
+- [Laravel View Composers: Sharing Data Across Blade Views](https://www.eslam-abass.online/scroll-view-composers.html)
+
+## Optional
+
+- [Sitemap](https://www.eslam-abass.online/sitemap.xml)
